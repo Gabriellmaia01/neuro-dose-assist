@@ -95,6 +95,12 @@ typography:
     fontWeight: 600
     lineHeight: 1.2
     letterSpacing: "0.06em"
+  login-hero-3d:
+    fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
+    fontSize: "5.125rem"
+    fontWeight: 500
+    lineHeight: 1.04
+    letterSpacing: "-0.02em"
 rounded:
   xs: "4px"
   sm: "6px"

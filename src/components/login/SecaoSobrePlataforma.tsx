@@ -1,97 +1,210 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import {
   AlertTriangle,
-  ArrowUp,
-  Brain,
+  BarChart3,
+  Building2,
+  Calendar,
   CheckCircle2,
+  ClipboardList,
   FileText,
+  History,
+  LayoutDashboard,
+  Pill,
+  Stethoscope,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SellixArrow } from "./LadoHeroLogin";
 
 interface SecaoSobrePlataformaProps {
   aoVoltarParaLogin: () => void;
+  aoIrParaCadastro?: () => void;
 }
 
 const ETAPAS_FLUXO = [
   {
     id: "prontuario",
     numero: "01",
-    tempo: "0h · Prescrição",
+    tempo: "0h · Prontuário & Notas",
     coordX: 54,
     coordY: 94,
-    titulo: "Prontuário estruturado e catálogo farmacológico",
+    titulo: "Prontuário longitudinal, alergias e notas clínicas evolutivas",
     resumo:
-      "Centralize histórico clínico, alergias, condição principal e prescrições por paciente, conectados a um catálogo organizado por classe\u00A0terapêutica.",
+      "Centralize condição principal, histórico clínico, alergias, medicações ativas vinculadas e caderno de notas por consulta em uma única ficha estruturada.",
   },
   {
     id: "seguranca",
+    anchorId: "motor-farmacologico",
     numero: "02",
-    tempo: "6h · Janela segura",
+    tempo: "6h · Faixa Segura & t½",
     coordX: 168,
     coordY: 40,
-    titulo: "Validação de limites posológicos e interações",
+    titulo: "Guardrails posológicos (min–max), meia-vida (t½) e interações",
     resumo:
-      "Ao registrar uma dose, o sistema valida faixas seguras (minDose–maxDose) e aciona o detector automático de interações entre princípios ativos e\u00A0classes.",
+      "Valida automaticamente cada prescrição contra os limites seguros do catálogo farmacológico, estima janela de meia-vida plasmática e cruza interações leves, moderadas e graves.",
   },
   {
     id: "analise",
     numero: "03",
-    tempo: "12h · Estado pós-dose",
+    tempo: "12h · Pós-Dose & Escalas",
     coordX: 296,
     coordY: 48,
-    titulo: "Análise clínica pós-dose orientada ao estado subjetivo",
+    titulo: "Registro pós-dose guiado com escalas PHQ-2, GAD-2 e CGI-S",
     resumo:
-      "O fluxo guiado em 3 etapas combina dados da aplicação com humor, energia, sono e efeitos adversos para gerar estimativa de eficácia e insights\u00A0acionáveis.",
+      "O fluxo em 3 etapas combina dosagem administrada com humor, energia, sono, efeitos adversos e escalas psicométricas para calcular eficácia e orientações clínicas imediatas.",
   },
   {
     id: "telemetria",
     numero: "04",
-    tempo: "7d · Telemetria & PDF",
+    tempo: "7d–30d · Analytics & PDF",
     coordX: 454,
     coordY: 44,
-    titulo: "Telemetria de 7 dias, analytics preditivo e PDF",
+    titulo: "Telemetria longitudinal, previsão semanal e dossiês PDF/CSV",
     resumo:
-      "Acompanhe curvas de eficácia × dose, tendências de aderência, alertas de risco e exporte dossiês clínicos personalizados em PDF com trilha de\u00A0auditoria.",
+      "Monitore curvas de eficácia × dose, aderência terapêutica, agenda de retornos e exporte dossiês clínicos em PDF ou CSV (UTF-8) com trilha de auditoria completa.",
   },
 ] as const;
 
-const MODULOS_CLINICOS = [
+const MODULOS_ECOSSISTEMA = [
   {
     indice: "01",
-    dominio: "Dashboard & Analytics",
-    titulo: "Telemetria de 7 dias e análise preditiva por paciente",
+    icon: LayoutDashboard,
+    dominio: "Dashboard Clínico",
+    titulo: "Comando em tempo real do consultório",
     descricao:
-      "Visualize taxa de aderência, curvas de eficácia × dosagem, tendências de humor e energia, indicadores de risco e previsão semanal para orientar ajustes\u00A0posológicos.",
-    escopo: "Curva 7d · Forecast semanal · Alertas\u00A0de\u00A0risco",
+      "KPIs de pacientes ativos, aderência, eficácia média, curva farmacológica de 7 dias e alertas prioritários logo após o login.",
+    escopo: "KPIs · Curva 7d · Alertas",
   },
   {
     indice: "02",
-    dominio: "Agenda Clínica",
-    titulo: "Calendário mensal e painel diário de atendimentos",
+    icon: Stethoscope,
+    dominio: "Pacientes & Notas",
+    titulo: "Prontuário estruturado e anotações",
     descricao:
-      "Organize consultas, retornos e avaliações laboratoriais vinculadas diretamente ao prontuário, com transição clara entre status clínicos do\u00A0dia.",
-    escopo: "Agendada · Confirmada · Concluída\u00A0·\u00A0Cancelada",
+      "Ficha clínica com alergias, prescrições ativas vinculadas ao catálogo e aba dedicada para registro cronológico de notas evolutivas.",
+    escopo: "Alergias · Vínculo ativo · Notas",
   },
   {
     indice: "03",
-    dominio: "Operação Multiclínica",
-    titulo: "Atuação individual ou compartilhada em equipe médica",
+    icon: Calendar,
+    dominio: "Agenda Médica",
+    titulo: "Calendário mensal e fila diária",
     descricao:
-      "Alterne entre consultório individual e operação em clínica, compartilhando prontuários sob controle de permissões e envio formal de convites por\u00A0e-mail.",
-    escopo: "Proprietário · Administrador\u00A0·\u00A0Membro",
+      "Agendamento de consultas, retornos e exames sincronizado ao fuso local, com transição rápida de status clínico do atendimento.",
+    escopo: "Agendada · Confirmada · Concluída",
   },
   {
     indice: "04",
-    dominio: "Auditoria & Relatórios",
-    titulo: "Histórico rastreável e exportação de dossiês em PDF",
+    icon: Pill,
+    dominio: "Catálogo Farmacológico",
+    titulo: "Formulário neuropsiquiátrico padrão",
     descricao:
-      "Filtre registros posológicos por paciente ou janela temporal, audite todas as ações da equipe e gere dossiês clínicos estruturados para\u00A0prontuário.",
-    escopo: "Log completo · Filtro temporal · Exportação\u00A0PDF",
+      "Base pré-carregada para ISRS, IRSN, tricíclicos, antipsicóticos, estabilizadores e psicoestimulantes com meia-vida (t½) e min–max.",
+    escopo: "8 classes · min–max · t½ (horas)",
+  },
+  {
+    indice: "05",
+    icon: ClipboardList,
+    dominio: "Registrar Dose",
+    titulo: "Wizard clínico em 3 etapas com IA/regras",
+    descricao:
+      "Triagem instantânea de interações medicamentosas, escalas PHQ-2, GAD-2 e CGI-S e geração de insights pós-dose personalizados.",
+    escopo: "PHQ-2 · GAD-2 · CGI-S · Insights",
+  },
+  {
+    indice: "06",
+    icon: History,
+    dominio: "Histórico & Auditoria",
+    titulo: "Linha do tempo e trilha rastreável",
+    descricao:
+      "Filtros combinados por paciente, data e categoria clínica, somados ao log completo de criações, edições e exclusões da equipe.",
+    escopo: "Doses · Sintomas · Log de equipe",
+  },
+  {
+    indice: "07",
+    icon: BarChart3,
+    dominio: "Analytics & Relatórios",
+    titulo: "Tendências preditivas e exportação",
+    descricao:
+      "Correlação longitudinal de eficácia × dosagem, radar de humor/energia e gerador de relatórios clínicos em PDF e CSV (UTF-8).",
+    escopo: "Forecast · PDF clínico · CSV",
+  },
+  {
+    indice: "08",
+    icon: Building2,
+    dominio: "Clínica Multi-usuário",
+    titulo: "Operação individual ou em equipe",
+    descricao:
+      "Compartilhamento controlado de prontuários por clínica, convites formais por link/e-mail e papéis diferenciados de permissão.",
+    escopo: "Proprietário · Admin · Membro",
   },
 ] as const;
 
 /**
- * Folha clínica sem cards aninhados: apenas divisores hairline e leitura tabular.
+ * Card único de primeiro nível com inclinação 3D suave guiada pelo ponteiro (zero layout thrash).
+ */
+function Superficie3D({
+  children,
+  className,
+  id,
+}: {
+  children: ReactNode;
+  className?: string;
+  id?: string;
+}) {
+  const cardRef = useRef<HTMLDivElement>(null);
+  const rafRef = useRef<number>(0);
+
+  const handleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const el = cardRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / Math.max(1, rect.width);
+    const py = (e.clientY - rect.top) / Math.max(1, rect.height);
+
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+    }
+    rafRef.current = window.requestAnimationFrame(() => {
+      el.style.setProperty("--tilt-x", `${((0.5 - py) * 7).toFixed(2)}deg`);
+      el.style.setProperty("--tilt-y", `${((px - 0.5) * 8).toFixed(2)}deg`);
+      el.style.setProperty("--spot-x", `${(px * 100).toFixed(1)}%`);
+      el.style.setProperty("--spot-y", `${(py * 100).toFixed(1)}%`);
+    });
+  };
+
+  const handleLeave = () => {
+    const el = cardRef.current;
+    if (!el) return;
+    if (rafRef.current) {
+      window.cancelAnimationFrame(rafRef.current);
+    }
+    el.style.setProperty("--tilt-x", "0deg");
+    el.style.setProperty("--tilt-y", "0deg");
+  };
+
+  return (
+    <div
+      ref={cardRef}
+      id={id}
+      onPointerMove={handleMove}
+      onPointerLeave={handleLeave}
+      className={cn("sx-card-3d", className)}
+    >
+      {children}
+    </div>
+  );
+}
+
+/**
+ * Detalhe da estação clínica ativa — usa exclusivamente divisores hairline (zero nested cards).
  */
 function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; animar: boolean }) {
   const classePalco = animar ? "login-stage-pane" : undefined;
@@ -99,39 +212,34 @@ function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; anima
   if (etapaIndex === 0) {
     return (
       <div key="stage-0" className={classePalco}>
-        <div className="flex items-start justify-between gap-3 pb-4 border-b border-[var(--nd-border)]">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-full bg-[var(--nd-accent-soft)] flex items-center justify-center text-[13px] font-semibold text-[var(--nd-primary)] shrink-0 mt-0.5">
-              MC
-            </div>
-            <div className="min-w-0">
-              <p className="text-[15px] font-semibold text-[var(--nd-text)] leading-snug">
-                Paciente ilustrativo · 42{"\u00A0"}anos
-              </p>
-              <p className="text-[13px] text-[var(--nd-text-secondary)] leading-snug mt-0.5">
-                Transtorno de Ansiedade Generalizada · Em{"\u00A0"}acompanhamento
-              </p>
-            </div>
+        <div className="flex items-start justify-between gap-3 pb-4 border-b border-white/[0.08]">
+          <div className="min-w-0">
+            <p className="text-[15px] font-semibold text-white leading-snug">
+              Prontuário Ilustrativo · 42{"\u00A0"}anos
+            </p>
+            <p className="text-[13px] text-[#a1a1b2] leading-snug mt-1 max-w-[46ch]">
+              Transtorno Depressivo Maior · Em acompanhamento contínuo
+            </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nd-success)] shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6ee7b7] shrink-0">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Ativo</span>
           </span>
         </div>
 
-        <dl className="divide-y divide-[var(--nd-border)] text-[13px]">
+        <dl className="divide-y divide-white/[0.08] text-[13px]">
           <div className="py-3 flex items-baseline justify-between gap-4">
-            <dt className="text-[var(--nd-text-secondary)]">Classe terapêutica</dt>
-            <dd className="font-semibold text-[var(--nd-text)] text-right">ISRS · Uso contínuo</dd>
+            <dt className="text-[#9b9bad]">Prescrição vinculada</dt>
+            <dd className="font-semibold text-white text-right">Venlafaxina · IRSN</dd>
           </div>
           <div className="py-3 flex items-baseline justify-between gap-4">
-            <dt className="text-[var(--nd-text-secondary)]">Alergias registradas</dt>
-            <dd className="font-semibold text-[var(--nd-text)] text-right">Nenhuma conhecida</dd>
+            <dt className="text-[#9b9bad]">Alergias registradas</dt>
+            <dd className="font-semibold text-white text-right">Dipirona · Monitorada</dd>
           </div>
           <div className="pt-3 flex items-baseline justify-between gap-4">
-            <dt className="text-[var(--nd-text-secondary)]">Catálogo farmacológico</dt>
-            <dd className="font-medium text-[var(--nd-primary)] text-right">
-              ISRS, IRSN, Psicoestimulantes, Antipsicóticos e{"\u00A0"}Estabilizadores
+            <dt className="text-[#9b9bad]">Notas evolutivas</dt>
+            <dd className="font-medium text-[#c4b5fd] text-right">
+              Histórico cronológico por consulta
             </dd>
           </div>
         </dl>
@@ -142,44 +250,44 @@ function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; anima
   if (etapaIndex === 1) {
     return (
       <div key="stage-1" className={classePalco}>
-        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--nd-border)]">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
           <div>
-            <p className="text-[15px] font-semibold text-[var(--nd-text)]">
-              Verificação de Faixa Segura
+            <p className="text-[15px] font-semibold text-white">
+              Verificação de Faixa Segura &amp; Meia-Vida
             </p>
-            <p className="text-[13px] text-[var(--nd-text-secondary)]">
-              Comparação automática com minDose e maxDose do{"\u00A0"}catálogo
+            <p className="text-[13px] text-[#a1a1b2] max-w-[46ch]">
+              Cruzamento imediato entre minDose, maxDose, t½ e princípios ativos
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nd-success)] shrink-0">
+          <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#6ee7b7] shrink-0">
             <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Dentro da faixa</span>
+            <span>Janela segura</span>
           </span>
         </div>
 
-        <div className="py-4 border-b border-[var(--nd-border)] space-y-2.5">
-          <div className="flex items-center justify-between text-[12px] text-[var(--nd-label)] nd-tabular">
-            <span>Mín: 25 mg</span>
-            <span className="text-[var(--nd-primary)] font-semibold">Dose informada: 50 mg</span>
-            <span>Máx: 200 mg</span>
+        <div className="py-4 border-b border-white/[0.08] space-y-2.5">
+          <div className="flex items-center justify-between text-[12px] text-[#b4b4c4] nd-tabular">
+            <span>Mín: 37.5 mg</span>
+            <span className="text-[#c4b5fd] font-semibold">Dose: 150 mg · t½ ~11h</span>
+            <span>Máx: 225 mg</span>
           </div>
-          <div className="relative h-2.5 rounded-full bg-[var(--nd-muted)] overflow-hidden">
+          <div className="relative h-2 rounded-full bg-white/[0.08] overflow-hidden">
             <div
-              className="absolute inset-y-0 left-[12%] right-[12%] rounded-full bg-[var(--nd-accent-soft)] border-x border-[var(--nd-accent)]"
+              className="absolute inset-y-0 left-[14%] right-[12%] rounded-full bg-[#8b5cf6]/35"
               aria-hidden="true"
             />
             <div
-              className="absolute top-1/2 -translate-y-1/2 left-[32%] w-3.5 h-3.5 rounded-full bg-[var(--nd-primary)] border-2 border-[var(--nd-surface)]"
+              className="absolute top-1/2 -translate-y-1/2 left-[58%] w-3 h-3 rounded-full bg-white"
               aria-hidden="true"
             />
           </div>
         </div>
 
         <div className="pt-3.5 flex items-start gap-2.5">
-          <AlertTriangle className="w-4 h-4 text-[var(--nd-warning)] mt-0.5 shrink-0" aria-hidden="true" />
-          <p className="text-[13px] text-[var(--nd-label)] leading-relaxed">
-            <strong className="font-semibold text-[var(--nd-text)]">Triagem em 3 níveis:</strong>{" "}
-            sinaliza combinações de gravidade leve, moderada ou grave com conduta clínica antes de{"\u00A0"}confirmar.
+          <AlertTriangle className="w-4 h-4 text-[#fbbf24] mt-0.5 shrink-0" aria-hidden="true" />
+          <p className="text-[13px] text-[#b4b4c4] leading-relaxed max-w-[52ch]">
+            <strong className="font-semibold text-white">Detector de interações:</strong>{" "}
+            alerta combinações serotoninérgicas, sedativas ou cardiovasculares antes da confirmação.
           </p>
         </div>
       </div>
@@ -189,34 +297,34 @@ function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; anima
   if (etapaIndex === 2) {
     return (
       <div key="stage-2" className={classePalco}>
-        <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--nd-border)]">
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
           <div>
-            <p className="text-[15px] font-semibold text-[var(--nd-text)]">
-              Estado Subjetivo Pós-Dose
+            <p className="text-[15px] font-semibold text-white">
+              Estado Subjetivo &amp; Escalas Clínicas
             </p>
-            <p className="text-[13px] text-[var(--nd-text-secondary)]">
-              Avaliação clínica estruturada junto ao registro{"\u00A0"}posológico
+            <p className="text-[13px] text-[#a1a1b2] max-w-[46ch]">
+              Métricas psicométricas estruturadas junto à tomada da dose
             </p>
           </div>
-          <span className="text-[12px] font-semibold text-[var(--nd-primary)] nd-tabular shrink-0">
-            Etapa 2 de 3
+          <span className="text-[12px] font-semibold text-[#c4b5fd] nd-tabular shrink-0">
+            PHQ-2 · GAD-2 · CGI-S
           </span>
         </div>
 
-        <div className="py-4 border-b border-[var(--nd-border)] space-y-3">
+        <div className="py-4 border-b border-white/[0.08] space-y-3">
           {[
-            { label: "Estabilidade de humor", valor: "8 / 10", largura: "80%" },
-            { label: "Nível de energia", valor: "7 / 10", largura: "70%" },
-            { label: "Qualidade do sono", valor: "8 / 10", largura: "80%" },
+            { label: "Estabilidade de humor (1–5)", valor: "4 / 5", largura: "80%" },
+            { label: "Nível de energia diurna (0–10)", valor: "7 / 10", largura: "70%" },
+            { label: "Qualidade reparadora do sono", valor: "8 / 10", largura: "80%" },
           ].map((metrica) => (
-            <div key={metrica.label} className="space-y-1">
+            <div key={metrica.label} className="space-y-1.5">
               <div className="flex items-center justify-between text-[13px] nd-tabular">
-                <span className="text-[var(--nd-label)]">{metrica.label}</span>
-                <span className="font-semibold text-[var(--nd-primary)]">{metrica.valor}</span>
+                <span className="text-[#b4b4c4]">{metrica.label}</span>
+                <span className="font-semibold text-white">{metrica.valor}</span>
               </div>
-              <div className="h-1.5 rounded-full bg-[var(--nd-muted)] overflow-hidden">
+              <div className="h-1.5 rounded-full bg-white/[0.08] overflow-hidden">
                 <div
-                  className="h-full rounded-full bg-[var(--nd-accent)]"
+                  className="h-full rounded-full bg-gradient-to-r from-[#8b5cf6] to-[#38bdf8]"
                   style={{ width: metrica.largura }}
                 />
               </div>
@@ -225,9 +333,9 @@ function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; anima
         </div>
 
         <div className="pt-3.5 flex items-center justify-between gap-3 text-[13px]">
-          <span className="text-[var(--nd-text-secondary)]">Síntese determinística</span>
-          <span className="font-semibold text-[var(--nd-success)]">
-            Resposta favorável · Risco{"\u00A0"}mínimo
+          <span className="text-[#9b9bad]">Síntese pós-dose</span>
+          <span className="font-semibold text-[#6ee7b7]">
+            Eficácia prevista 84% · Risco baixo
           </span>
         </div>
       </div>
@@ -236,52 +344,56 @@ function DetalheEtapaClinica({ etapaIndex, animar }: { etapaIndex: number; anima
 
   return (
     <div key="stage-3" className={classePalco}>
-      <div className="flex items-center justify-between gap-2 pb-4 border-b border-[var(--nd-border)]">
+      <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
         <div>
-          <p className="text-[15px] font-semibold text-[var(--nd-text)]">
-            Telemetria de 7 Dias & Dossiê PDF
+          <p className="text-[15px] font-semibold text-white">
+            Telemetria de 7 Dias &amp; Exportação Clínica
           </p>
-          <p className="text-[13px] text-[var(--nd-text-secondary)]">
-            Evolução posológica semanal e exportação{"\u00A0"}estruturada
+          <p className="text-[13px] text-[#a1a1b2] max-w-[46ch]">
+            Evolução longitudinal pronta para prontuário ou discussão em equipe
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[var(--nd-primary)] shrink-0">
+        <span className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#c4b5fd] shrink-0">
           <FileText className="w-3.5 h-3.5" aria-hidden="true" />
-          <span>PDF pronto</span>
+          <span>PDF &amp; CSV</span>
         </span>
       </div>
 
-      <div className="py-4 border-b border-[var(--nd-border)]">
+      <div className="py-4 border-b border-white/[0.08]">
         <div className="flex items-end justify-between gap-2 h-20 pt-1">
-          {[58, 72, 68, 84, 78, 88, 82].map((altura, idx) => (
+          {[58, 72, 68, 84, 78, 88, 85].map((altura, idx) => (
             <div key={idx} className="flex-1 flex flex-col items-center gap-1.5">
               <div
                 className={cn(
-                  "w-full max-w-[24px] rounded-full",
-                  idx === 5 ? "bg-[var(--nd-primary-deep)]" : "bg-[var(--nd-accent)]"
+                  "w-full max-w-[22px] rounded-full",
+                  idx === 5
+                    ? "bg-white"
+                    : "bg-gradient-to-t from-[#7c3aed]/70 to-[#a78bfa]"
                 )}
                 style={{ height: `${Math.round(altura * 0.62)}px` }}
               />
-              <span className="text-[12px] text-[var(--nd-label)] nd-tabular">
-                D{idx + 1}
-              </span>
+              <span className="text-[11.5px] text-[#9b9bad] nd-tabular">D{idx + 1}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div className="pt-3.5 flex items-center justify-between gap-4 text-[13px]">
-        <span className="text-[var(--nd-text-secondary)]">Dossiê por paciente e período</span>
-        <span className="font-semibold text-[var(--nd-text)]">Trilha auditável{"\u00A0"}completa</span>
+        <span className="text-[#9b9bad]">Auditoria por usuário e clínica</span>
+        <span className="font-semibold text-white">Rastreabilidade integral</span>
       </div>
     </div>
   );
 }
 
 /**
- * SecaoSobrePlataforma - Narrativa farmacocinética scroll-coreografada e índice clínico editorial.
+ * SecaoSobrePlataforma — Documentação viva e interativa de toda a plataforma NeuroDose Assist,
+ * unificando estética dark-glass Sellix e superfícies com perspectiva 3D.
  */
-export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataformaProps) {
+export function SecaoSobrePlataforma({
+  aoVoltarParaLogin,
+  aoIrParaCadastro,
+}: SecaoSobrePlataformaProps) {
   const [etapaAtiva, setEtapaAtiva] = useState(0);
   const [etapaAlterada, setEtapaAlterada] = useState(false);
   const [barraVisivel, setBarraVisivel] = useState(false);
@@ -292,7 +404,10 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
   const chapterRefs = useRef<(HTMLLIElement | null)[]>([]);
   const revealRefs = useRef<(HTMLElement | null)[]>([]);
 
-  const selecionarEtapa = (idx: number, opcoes?: { rolarNoMobile?: boolean; focarAba?: boolean }) => {
+  const selecionarEtapa = (
+    idx: number,
+    opcoes?: { rolarNoMobile?: boolean; focarAba?: boolean }
+  ) => {
     setEtapaAtiva((atual) => {
       if (atual !== idx) {
         setEtapaAlterada(true);
@@ -328,7 +443,7 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
     }
   };
 
-  // Progresso de leitura direto na DOM via rAF (zero re-render React por frame de scroll)
+  // Barra de progresso compositada em GPU (scaleX)
   useEffect(() => {
     let rafId = 0;
 
@@ -343,7 +458,8 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
       if (progressBarRef.current) {
         progressBarRef.current.style.transform = `scaleX(${progresso})`;
       }
-      const visivel = scrollTop > 380;
+      const limiteHero = Math.max(420, window.innerHeight * 0.72);
+      const visivel = scrollTop > limiteHero;
       setBarraVisivel((prev) => (prev === visivel ? prev : visivel));
     };
 
@@ -363,7 +479,7 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
     };
   }, []);
 
-  // Sincronização do palco sticky com a etapa em foco no viewport
+  // Sincronização do palco 3D sticky conforme rolagem pelos capítulos
   useEffect(() => {
     if (typeof IntersectionObserver === "undefined") return;
 
@@ -405,7 +521,7 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
 
     revealRefs.current.forEach((el) => {
@@ -429,25 +545,26 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
 
   return (
     <>
-      {/* Barra flutuante de continuidade com trilha de progresso compositada em GPU */}
+      {/* Barra superior flutuante dark-glass ao rolar abaixo do Hero 3D */}
       <div
         className="login-scroll-bar"
         data-visible={barraVisivel ? "true" : "false"}
         aria-hidden={!barraVisivel}
       >
-        <div className="max-w-[1200px] mx-auto px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-8 h-8 rounded-xl bg-[var(--nd-primary)] text-[var(--nd-surface)] flex items-center justify-center shrink-0">
-              <Brain className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
-            </div>
-            <span className="text-[15px] font-semibold tracking-[-0.015em] text-[var(--nd-text)] truncate">
-              Neuro-Dose Assist
-            </span>
-          </div>
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+          <button
+            type="button"
+            tabIndex={barraVisivel ? 0 : -1}
+            onClick={aoVoltarParaLogin}
+            className="text-[18px] font-extrabold tracking-[0.015em] text-white shrink-0 bg-transparent border-0 cursor-pointer"
+          >
+            NeuroDose
+          </button>
 
-          <nav aria-label="Seções sobre a plataforma" className="hidden md:flex items-center gap-1">
+          <nav aria-label="Atalhos da plataforma" className="hidden md:flex items-center gap-1">
             {[
-              { id: "sobre-plataforma", label: "Fluxo clínico" },
+              { id: "acesso-clinico", label: "Autenticação" },
+              { id: "sobre-plataforma", label: "Fluxo Clínico" },
               { id: "modulos-clinicos", label: "Módulos" },
               { id: "governanca-clinica", label: "Governança" },
             ].map((link) => (
@@ -456,7 +573,7 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                 type="button"
                 tabIndex={barraVisivel ? 0 : -1}
                 onClick={() => rolarParaSecao(link.id)}
-                className="min-h-[44px] px-3.5 rounded-full text-[13px] font-medium text-[var(--nd-text-secondary)] hover:text-[var(--nd-text)] hover:bg-[var(--nd-muted)] transition-colors"
+                className="min-h-[38px] px-3.5 rounded-full text-[12.5px] font-medium text-[#c4c4d4] hover:text-white hover:bg-white/[0.06] transition-colors"
               >
                 {link.label}
               </button>
@@ -467,14 +584,14 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
             type="button"
             tabIndex={barraVisivel ? 0 : -1}
             onClick={aoVoltarParaLogin}
-            className="nd-btn-primary-pill !px-4 text-[13px] shrink-0"
+            className="sx-pill-white-cta"
           >
-            <span>Acessar painel</span>
-            <ArrowUp className="w-3.5 h-3.5" strokeWidth={2} aria-hidden="true" />
+            <span>Entrar</span>
+            <SellixArrow className="w-[12px] h-[10px]" />
           </button>
         </div>
 
-        <div className="w-full h-[2px] bg-[var(--nd-border)]">
+        <div className="w-full h-[2px] bg-white/[0.06]">
           <div
             ref={progressBarRef}
             className="login-progress-fill"
@@ -483,36 +600,36 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
         </div>
       </div>
 
-      {/* Conteúdo editorial abaixo da dobra */}
-      <div className="bg-[var(--nd-bg)] border-t border-[var(--nd-border)]">
-        {/* Faixa 1: Espinha dorsal farmacocinética sincronizada ao scroll */}
+      {/* Vitrine Dark-Cosmos completa do projeto */}
+      <div className="sx-showcase-wrap">
+        {/* FAIXA 1: Fluxo Clínico & Motor Farmacocinético Sincronizado */}
         <section
           id="sobre-plataforma"
           aria-labelledby="titulo-fluxo-clinico"
-          className="max-w-[1200px] mx-auto px-4 sm:px-8 py-16 sm:py-24"
+          className="max-w-[1200px] mx-auto px-5 sm:px-8 py-20 sm:py-28 border-t border-white/[0.08]"
         >
-          <div className="max-w-[62ch] mb-12 sm:mb-16 space-y-3">
+          <div className="max-w-[60ch] mb-14 sm:mb-16 space-y-4">
+            <span className="sx-eyebrow">
+              <span className="sx-eyebrow-dot" aria-hidden="true" />
+              Ciclo Clínico · 4 Estações Integradas
+            </span>
             <h2
               id="titulo-fluxo-clinico"
-              className="login-display text-[28px] sm:text-[38px] leading-[1.12] text-[var(--nd-text)]"
+              className="sx-section-title text-[28px] sm:text-[40px] leading-[1.1]"
             >
-              O que é o Neuro-Dose Assist e como ele opera no{"\u00A0"}consultório.
+              Como o NeuroDose Assist opera da prescrição à telemetria.
             </h2>
-            <p className="text-[16px] text-[var(--nd-text-secondary)] leading-[1.6]">
-              Uma plataforma web clínica construída para neurologistas, psiquiatras e equipes
-              médicas acompanharem prescrições neuropsiquiátricas com rigor posológico e histórico{"\u00A0"}auditável.
+            <p className="text-[16px] font-light text-[#b8b8c8] leading-[1.65] max-w-[58ch]">
+              Desenvolvido para neurologistas, psiquiatras e equipes multidisciplinares
+              acompanharem tratamentos com validação posológica determinística e rastreabilidade.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Folha clínica sticky à esquerda com a curva farmacocinética viva */}
+            {/* Palco 3D sticky à esquerda */}
             <div className="lg:col-span-6 lg:sticky lg:top-24">
-              <div
-                id="palco-etapas"
-                className="rounded-[20px] bg-[var(--nd-surface)] border border-[var(--nd-border-input)] shadow-[var(--nd-shadow-popover)] p-6 sm:p-8"
-              >
-                {/* Tablist WAI-ARIA completo com navegação por setas */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[var(--nd-border)]">
+              <Superficie3D id="palco-etapas" className="p-6 sm:p-8">
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-white/[0.08]">
                   <div
                     className="flex items-center gap-1.5"
                     role="tablist"
@@ -535,10 +652,10 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                           aria-controls="painel-palco-etapa"
                           onClick={() => selecionarEtapa(idx)}
                           className={cn(
-                            "min-h-[44px] min-w-[44px] px-3.5 rounded-full text-[13px] font-semibold nd-tabular transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nd-accent)]",
+                            "min-h-[40px] min-w-[42px] px-3.5 rounded-full text-[12.5px] font-semibold nd-tabular transition-colors",
                             selecionada
-                              ? "bg-[var(--nd-primary)] text-[var(--nd-surface)]"
-                              : "bg-[var(--nd-muted)] text-[var(--nd-label)] hover:bg-[var(--nd-accent-soft)] hover:text-[var(--nd-primary)]"
+                              ? "bg-[#fdfdfd] text-[#050505]"
+                              : "bg-white/[0.05] text-[#b4b4c4] hover:bg-white/[0.1] hover:text-white"
                           )}
                         >
                           {etapa.numero}
@@ -546,73 +663,95 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                       );
                     })}
                   </div>
-                  <span className="text-[12px] font-medium text-[var(--nd-text-secondary)] nd-tabular">
-                    {etapaCorrente.tempo} · Exemplo{"\u00A0"}ilustrativo
+                  <span className="text-[12px] font-medium text-[#a1a1b2] nd-tabular">
+                    {etapaCorrente.tempo}
                   </span>
                 </div>
 
-                {/* Fio condutor: Curva Farmacocinética que avança conforme a etapa */}
-                <div className="py-4 border-b border-[var(--nd-border)]">
+                {/* Curva farmacocinética viva em gradiente violeta-ciano */}
+                <div className="py-4 border-b border-white/[0.08]">
                   <svg
                     viewBox="0 0 500 116"
                     className="w-full h-auto"
                     role="img"
-                    aria-label={` Posição ativa na curva farmacocinética: etapa ${etapaCorrente.numero}, ${etapaCorrente.tempo}`}
+                    aria-label={`Curva farmacocinética na etapa ${etapaCorrente.numero}: ${etapaCorrente.tempo}`}
                   >
-                    {/* Faixa terapêutica segura */}
-                    <rect x="28" y="24" width="452" height="48" rx="6" fill="var(--nd-accent-soft)" />
-                    <line x1="28" y1="24" x2="480" y2="24" stroke="var(--nd-accent)" strokeOpacity="0.45" strokeDasharray="4 4" />
-                    <line x1="28" y1="72" x2="480" y2="72" stroke="var(--nd-accent)" strokeOpacity="0.35" strokeDasharray="4 4" />
+                    <defs>
+                      <linearGradient id="sx-pk-window" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.22" />
+                        <stop offset="100%" stopColor="#38bdf8" stopOpacity="0.04" />
+                      </linearGradient>
+                      <linearGradient id="sx-pk-line" x1="0" y1="0" x2="1" y2="0">
+                        <stop offset="0%" stopColor="#8b5cf6" />
+                        <stop offset="55%" stopColor="#c4b5fd" />
+                        <stop offset="100%" stopColor="#ffffff" />
+                      </linearGradient>
+                    </defs>
 
-                    <text x="2" y="28" fill="var(--nd-label)" fontSize="12" fontFamily="var(--nd-font)">
+                    <rect x="28" y="24" width="452" height="48" rx="6" fill="url(#sx-pk-window)" />
+                    <line
+                      x1="28"
+                      y1="24"
+                      x2="480"
+                      y2="24"
+                      stroke="#a78bfa"
+                      strokeOpacity="0.45"
+                      strokeDasharray="4 4"
+                    />
+                    <line
+                      x1="28"
+                      y1="72"
+                      x2="480"
+                      y2="72"
+                      stroke="#38bdf8"
+                      strokeOpacity="0.35"
+                      strokeDasharray="4 4"
+                    />
+
+                    <text x="2" y="28" fill="#a1a1b2" fontSize="11.5">
                       Máx
                     </text>
-                    <text x="2" y="76" fill="var(--nd-label)" fontSize="12" fontFamily="var(--nd-font)">
+                    <text x="2" y="76" fill="#a1a1b2" fontSize="11.5">
                       Mín
                     </text>
 
-                    {/* Traçado completo */}
                     <path
                       d="M 54 94 C 98 94, 122 36, 168 40 C 218 44, 246 66, 296 48 C 348 30, 400 54, 454 44"
                       fill="none"
-                      stroke="var(--nd-primary)"
-                      strokeWidth="2.25"
+                      stroke="url(#sx-pk-line)"
+                      strokeWidth="2.4"
                       strokeLinecap="round"
                     />
 
-                    {/* Marcadores discretos das 4 estações */}
                     {ETAPAS_FLUXO.map((ponto, idx) => (
                       <circle
                         key={ponto.id}
                         cx={ponto.coordX}
                         cy={ponto.coordY}
                         r="3.5"
-                        fill={idx <= etapaAtiva ? "var(--nd-primary)" : "var(--nd-border-hover)"}
+                        fill={idx <= etapaAtiva ? "#fdfdfd" : "rgba(255,255,255,0.22)"}
                       />
                     ))}
 
-                    {/* Cursor ativo deslizando em GPU ao longo da curva */}
                     <g
                       className="login-pk-node"
                       style={{
                         transform: `translate(${etapaCorrente.coordX}px, ${etapaCorrente.coordY}px)`,
                       }}
                     >
-                      <circle r="10" fill="var(--nd-accent)" fillOpacity="0.2" />
-                      <circle r="5" fill="var(--nd-primary-deep)" stroke="var(--nd-surface)" strokeWidth="2" />
+                      <circle r="11" fill="#a78bfa" fillOpacity="0.28" />
+                      <circle r="5" fill="#ffffff" stroke="#09090f" strokeWidth="2" />
                     </g>
 
-                    {/* Rótulos do ciclo */}
-                    <g fill="var(--nd-text-secondary)" fontSize="12" fontFamily="var(--nd-font)">
-                      <text x="40" y="110">01 · 0h</text>
+                    <g fill="#8e8ea0" fontSize="11.5">
+                      <text x="38" y="110">01 · 0h</text>
                       <text x="148" y="110">02 · 6h</text>
-                      <text x="276" y="110">03 · 12h</text>
-                      <text x="434" y="110">04 · 7d</text>
+                      <text x="274" y="110">03 · 12h</text>
+                      <text x="428" y="110">04 · 7d+</text>
                     </g>
                   </svg>
                 </div>
 
-                {/* Painel da etapa corrente (sem caixas aninhadas) */}
                 <div
                   id="painel-palco-etapa"
                   role="tabpanel"
@@ -621,16 +760,17 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                 >
                   <DetalheEtapaClinica etapaIndex={etapaAtiva} animar={etapaAlterada} />
                 </div>
-              </div>
+              </Superficie3D>
             </div>
 
-            {/* Lista editorial semântica das 4 etapas (sem <h3> dentro de <button> e sem sopa de chips) */}
-            <ol className="lg:col-span-6 divide-y divide-[var(--nd-border)] border-y border-[var(--nd-border)]">
+            {/* Capítulos sincronizados à direita */}
+            <ol className="lg:col-span-6 divide-y divide-white/[0.08] border-y border-white/[0.08]">
               {ETAPAS_FLUXO.map((etapa, idx) => {
                 const ativa = etapaAtiva === idx;
                 return (
                   <li
                     key={etapa.id}
+                    id={"anchorId" in etapa ? etapa.anchorId : undefined}
                     ref={(el) => {
                       chapterRefs.current[idx] = el;
                     }}
@@ -641,15 +781,15 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                     <div className="flex items-start gap-4">
                       <span
                         className={cn(
-                          "text-[14px] font-semibold nd-tabular shrink-0 pt-0.5",
-                          ativa ? "text-[var(--nd-accent)]" : "text-[var(--nd-label)]"
+                          "text-[13.5px] font-semibold nd-tabular shrink-0 pt-1",
+                          ativa ? "text-[#a78bfa]" : "text-[#78788a]"
                         )}
                       >
                         {etapa.numero}
                       </span>
 
                       <div className="space-y-2 min-w-0">
-                        <h3 className="text-[18px] font-semibold tracking-[-0.015em] leading-snug">
+                        <h3 className="text-[18px] sm:text-[19px] font-semibold tracking-[-0.02em] leading-snug">
                           <button
                             type="button"
                             aria-current={ativa ? "step" : undefined}
@@ -658,15 +798,15 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
                               selecionarEtapa(idx, { rolarNoMobile: true });
                             }}
                             className={cn(
-                              "block text-left transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nd-accent)] rounded-sm",
-                              ativa ? "text-[var(--nd-primary)]" : "text-[var(--nd-text)] hover:text-[var(--nd-primary)]"
+                              "block text-left transition-colors bg-transparent border-0 p-0 cursor-pointer",
+                              ativa ? "text-white" : "text-[#d4d4e0] hover:text-white"
                             )}
                           >
                             {etapa.titulo}
                           </button>
                         </h3>
 
-                        <p className="text-[15px] text-[var(--nd-text-secondary)] leading-[1.6] max-w-[58ch]">
+                        <p className="text-[15px] font-light text-[#a6a6b8] leading-[1.65] max-w-[56ch]">
                           {etapa.resumo}
                         </p>
                       </div>
@@ -678,7 +818,7 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
           </div>
         </section>
 
-        {/* Faixa 2: Índice Editorial dos Módulos Clínicos (substitui cards bento com quadrados de ícone) */}
+        {/* FAIXA 2: Todos os 8 Módulos do Sistema em Grade 3D Interativa */}
         <section
           id="modulos-clinicos"
           aria-labelledby="titulo-modulos-clinicos"
@@ -687,55 +827,64 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
           }}
           data-reveal-key="modulos"
           data-reveal={blocosVisiveis.modulos ? "visible" : "hidden"}
-          className="login-reveal max-w-[1200px] mx-auto px-4 sm:px-8 py-14 sm:py-20 border-t border-[var(--nd-border)]"
+          className="login-reveal max-w-[1200px] mx-auto px-5 sm:px-8 py-20 sm:py-28 border-t border-white/[0.08]"
         >
-          <div className="max-w-[62ch] mb-10 sm:mb-12 space-y-2.5">
+          <div className="max-w-[60ch] mb-12 sm:mb-16 space-y-4">
+            <span className="sx-eyebrow">
+              <span className="sx-eyebrow-dot" aria-hidden="true" />
+              Ecossistema Completo · 8 Módulos Integrados
+            </span>
             <h2
               id="titulo-modulos-clinicos"
-              className="login-display text-[28px] sm:text-[38px] leading-[1.12] text-[var(--nd-text)]"
+              className="sx-section-title text-[28px] sm:text-[40px] leading-[1.1]"
             >
-              Arquitetura clínica integrada em quatro{"\u00A0"}frentes.
+              Todas as ferramentas clínicas em uma única plataforma.
             </h2>
-            <p className="text-[16px] text-[var(--nd-text-secondary)] leading-[1.6]">
-              Cada módulo opera sobre a mesma base de prontuários, medicamentos e registros posológicos em tempo{"\u00A0"}real.
+            <p className="text-[16px] font-light text-[#b8b8c8] leading-[1.65] max-w-[58ch]">
+              Cada módulo compartilha em tempo real a mesma base de prontuários, catálogo
+              farmacológico, escalas clínicas e permissões de equipe.
             </p>
           </div>
 
-          <div className="divide-y divide-[var(--nd-border)] border-y border-[var(--nd-border)]">
-            {MODULOS_CLINICOS.map((modulo) => (
-              <article
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+            {MODULOS_ECOSSISTEMA.map((modulo) => (
+              <Superficie3D
                 key={modulo.indice}
-                className="py-7 sm:py-9 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 items-baseline"
+                className="p-6 sm:p-7 flex flex-col justify-between gap-6"
               >
-                <div className="md:col-span-3 flex items-baseline gap-3">
-                  <span className="text-[13px] font-semibold text-[var(--nd-accent)] nd-tabular">
-                    {modulo.indice}
-                  </span>
-                  <span className="text-[14px] font-semibold text-[var(--nd-primary)]">
-                    {modulo.dominio}
-                  </span>
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <span className="text-[12.5px] font-semibold text-[#a78bfa] nd-tabular">
+                      {modulo.indice} · {modulo.dominio}
+                    </span>
+                    <modulo.icon
+                      className="w-4 h-4 text-[#d8d8e6] shrink-0"
+                      strokeWidth={1.75}
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <h3 className="text-[17px] font-semibold tracking-[-0.02em] text-white leading-snug">
+                      {modulo.titulo}
+                    </h3>
+                    <p className="text-[14px] font-light text-[#a8a8ba] leading-[1.6] max-w-[44ch]">
+                      {modulo.descricao}
+                    </p>
+                  </div>
                 </div>
 
-                <div className="md:col-span-6 space-y-2">
-                  <h3 className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--nd-text)] leading-snug">
-                    {modulo.titulo}
-                  </h3>
-                  <p className="text-[15px] text-[var(--nd-text-secondary)] leading-[1.6] max-w-[60ch]">
-                    {modulo.descricao}
-                  </p>
-                </div>
-
-                <div className="md:col-span-3 md:text-right">
-                  <span className="text-[13px] font-medium text-[var(--nd-label)] nd-tabular">
+                <div className="pt-4 border-t border-white/[0.08]">
+                  <span className="text-[12px] font-medium text-[#c8c8d8] nd-tabular">
                     {modulo.escopo}
                   </span>
                 </div>
-              </article>
+              </Superficie3D>
             ))}
           </div>
         </section>
 
-        {/* Faixa 3: Governança clínica enxuta (medida 62ch, sem faixa de selos genéricos) */}
+        {/* FAIXA 3: Governança Clínica, Responsabilidade Médica & LGPD */}
         <section
           id="governanca-clinica"
           aria-labelledby="titulo-governanca-clinica"
@@ -744,39 +893,57 @@ export function SecaoSobrePlataforma({ aoVoltarParaLogin }: SecaoSobrePlataforma
           }}
           data-reveal-key="governanca"
           data-reveal={blocosVisiveis.governanca ? "visible" : "hidden"}
-          className="login-reveal max-w-[1200px] mx-auto px-4 sm:px-8 py-14 sm:py-20 border-t border-[var(--nd-border)]"
+          className="login-reveal max-w-[1200px] mx-auto px-5 sm:px-8 py-20 sm:py-24 border-t border-white/[0.08]"
         >
-          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
-            <div className="space-y-3 max-w-[62ch]">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-10">
+            <div className="space-y-4 max-w-[60ch]">
+              <span className="sx-eyebrow">
+                <span className="sx-eyebrow-dot" aria-hidden="true" />
+                Governança Clínica &amp; Conformidade LGPD
+              </span>
               <h2
                 id="titulo-governanca-clinica"
-                className="login-display text-[24px] sm:text-[28px] leading-[1.15] text-[var(--nd-text)]"
+                className="sx-section-title text-[26px] sm:text-[34px] leading-[1.12]"
               >
-                Apoio à decisão construído para complementar o julgamento{"\u00A0"}médico.
+                Suporte tecnológico projetado para fortalecer o julgamento médico.
               </h2>
-              <p className="text-[15px] text-[var(--nd-text-secondary)] leading-[1.65]">
-                O Neuro-Dose Assist é uma ferramenta de apoio tecnológico e acadêmico para organização
-                clínica e suporte posológico. As análises, estimativas e alertas gerados não substituem
-                o julgamento médico profissional, protocolos clínicos oficiais ou a responsabilidade de
-                prescrição do profissional{"\u00A0"}habilitado.
+              <p className="text-[15px] font-light text-[#b0b0c0] leading-[1.68] max-w-[58ch]">
+                O NeuroDose Assist é uma plataforma de apoio tecnológico e organização
+                posológica. Todas as análises farmacocinéticas, escalas e alertas atuam como
+                instrumentos de suporte e não substituem a avaliação presencial, os protocolos
+                oficiais nem a autonomia de prescrição do médico habilitado.
               </p>
             </div>
 
-            <div className="shrink-0">
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
               <button
                 type="button"
                 onClick={aoVoltarParaLogin}
-                className="nd-btn-primary-pill"
+                className="sx-pill-white-cta sx-pill-lg"
               >
-                <span>Acessar ou criar conta</span>
-                <ArrowUp className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
+                <span>Acessar Plataforma</span>
+                <SellixArrow className="w-[13px] h-[11px]" />
               </button>
+
+              {aoIrParaCadastro && (
+                <button
+                  type="button"
+                  onClick={aoIrParaCadastro}
+                  className="sx-pill-ghost-cta sx-pill-lg"
+                >
+                  <span>Criar Conta</span>
+                  <SellixArrow className="w-[13px] h-[11px]" />
+                </button>
+              )}
             </div>
           </div>
 
-          <footer className="mt-12 pt-6 border-t border-[var(--nd-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[12px] text-[var(--nd-text-secondary)]">
-            <span>Neuro-Dose Assist — Plataforma Clínica de Suporte Posológico para Neurologia e Psiquiatria</span>
-            <span>Autenticação Firebase · Isolamento por conta ou clínica · LGPD</span>
+          <footer className="mt-14 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-[12.5px] text-[#8e8ea0]">
+            <span>
+              NeuroDose Assist — Sistema de Decisão Posológica e Telemetria para Neurologia e
+              Psiquiatria
+            </span>
+            <span>Spring Boot · MongoDB Atlas · Firebase Auth · LGPD</span>
           </footer>
         </section>
       </div>
