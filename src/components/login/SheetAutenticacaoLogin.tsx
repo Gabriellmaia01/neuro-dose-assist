@@ -18,6 +18,7 @@ export interface SheetAutenticacaoLoginProps {
   email: string;
   senha: string;
   carregando: boolean;
+  contaCriada?: boolean;
   aoMudarAberto: (aberto: boolean) => void;
   aoTrocarAba: (aba: "login" | "signup") => void;
   aoMudarEmail: (valor: string) => void;
@@ -38,6 +39,7 @@ export function SheetAutenticacaoLogin({
   email,
   senha,
   carregando,
+  contaCriada = false,
   aoMudarAberto,
   aoTrocarAba,
   aoMudarEmail,
@@ -162,6 +164,7 @@ export function SheetAutenticacaoLogin({
                   email={email}
                   senha={senha}
                   carregando={carregando}
+                  contaCriada={contaCriada}
                   aoMudarEmail={aoMudarEmail}
                   aoMudarSenha={aoMudarSenha}
                   aoEnviar={aoCriarConta}

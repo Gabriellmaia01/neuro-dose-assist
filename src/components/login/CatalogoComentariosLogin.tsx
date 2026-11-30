@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { Marquee } from "@/components/ui/marquee";
 
@@ -113,13 +113,32 @@ function CartaoProtocolo({
 
 /**
  * CatalogoComentariosLogin — Duas faixas animadas em direções opostas (Marquee + reverse)
- * exibindo regras reais do motor farmacológico NeuroDose, com pausa em hover/foco e botão visível.
+ * exibindo regras reais do motor farmacológico NeuroDose, com pausa em hover/foco,
+ * botão visível e suspensão automática fora do viewport via IntersectionObserver.
  */
-export function CatalogoComentariosLogin() {
+export const CatalogoComentariosLogin = memo(function CatalogoComentariosLogin() {
   const [pausado, setPausado] = useState(false);
+  const [visivel, setVisivel] = useState(true);
+  const secaoRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const el = secaoRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        setVisivel(entry ? entry.isIntersecting : true);
+      },
+      { threshold: 0.02 }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const faixaRetida = pausado || !visivel;
 
   return (
     <section
+      ref={secaoRef}
       id="comentarios-clinicos"
       aria-labelledby="titulo-comentarios-clinicos"
       className="rim-section rim-section--band"
@@ -153,7 +172,7 @@ export function CatalogoComentariosLogin() {
       >
         <Marquee
           pauseOnHover
-          className={cn("[--duration:36s]", pausado && "sx-marquee-held")}
+          className={cn("[--duration:36s]", faixaRetida && "sx-marquee-held")}
         >
           {PRIMEIRA_FILA.map((item) => (
             <CartaoProtocolo key={item.nome} {...item} />
@@ -163,7 +182,7 @@ export function CatalogoComentariosLogin() {
         <Marquee
           reverse
           pauseOnHover
-          className={cn("[--duration:40s]", pausado && "sx-marquee-held")}
+          className={cn("[--duration:40s]", faixaRetida && "sx-marquee-held")}
         >
           {SEGUNDA_FILA.map((item) => (
             <CartaoProtocolo key={item.nome} {...item} />
@@ -175,4 +194,4 @@ export function CatalogoComentariosLogin() {
       </div>
     </section>
   );
-}
+});

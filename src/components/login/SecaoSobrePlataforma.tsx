@@ -1,4 +1,5 @@
 import {
+  memo,
   useEffect,
   useRef,
   useState,
@@ -18,13 +19,7 @@ import {
   Stethoscope,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/components/ui/carousel";
+import { CarrosselFlutuanteModulos } from "./CarrosselFlutuanteModulos";
 import { CatalogoComentariosLogin } from "./CatalogoComentariosLogin";
 
 interface SecaoSobrePlataformaProps {
@@ -306,7 +301,9 @@ function DetalheEtapaClinica({ etapaIndex }: { etapaIndex: number }) {
  * diagrama farmacocinético com eixo UTC, carrossel Embla de 8 módulos, governança médica e
  * marquee duplo de protocolos farmacológicos reais.
  */
-export function SecaoSobrePlataforma(_props: SecaoSobrePlataformaProps) {
+export const SecaoSobrePlataforma = memo(function SecaoSobrePlataforma(
+  _props: SecaoSobrePlataformaProps
+) {
   const [etapaAtiva, setEtapaAtiva] = useState(0);
 
   const stageTabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -555,75 +552,14 @@ export function SecaoSobrePlataforma(_props: SecaoSobrePlataformaProps) {
         </div>
       </section>
 
-      {/* FAIXA 2: Carrossel Embla com todos os 8 módulos clínicos */}
+      {/* FAIXA 2: Carrossel flutuante em anel infinito com todos os 8 módulos clínicos */}
       <section
         id="modulos-clinicos"
         aria-labelledby="titulo-modulos-clinicos"
         className="rim-section"
       >
         <div className="rim-container">
-          <Carousel
-            opts={{
-              align: "start",
-            }}
-            className="w-full"
-            aria-label="Carrossel de ferramentas clínicas"
-          >
-            <div className="rim-carousel-toolbar">
-              <div className="flex flex-col gap-3">
-                <h2 id="titulo-modulos-clinicos">
-                  Todas as ferramentas clínicas em uma única plataforma.
-                </h2>
-                <p className="rim-section-intro">
-                  Oito módulos operacionais sobre a mesma base de prontuários, formulário
-                  farmacológico, escalas e permissões de clínica.
-                </p>
-              </div>
-
-              <div className="rim-carousel-controls">
-                <CarouselPrevious
-                  aria-label="Módulo anterior"
-                  className="rim-carousel-arrow"
-                />
-                <CarouselNext
-                  aria-label="Próximo módulo"
-                  className="rim-carousel-arrow"
-                />
-              </div>
-            </div>
-
-            <CarouselContent className="-ml-4">
-              {MODULOS_ECOSSISTEMA.map((modulo) => (
-                <CarouselItem
-                  key={modulo.indice}
-                  className="pl-4 basis-[85%] sm:basis-1/2 lg:basis-1/3"
-                >
-                  <article className="rim-module-card">
-                    <div className="rim-module-top">
-                      <div className="rim-module-meta">
-                        <span className="rim-module-domain">
-                          <span className="rim-module-idx">{modulo.indice}</span>
-                          <span>{modulo.dominio}</span>
-                        </span>
-                        <modulo.icon
-                          className="rim-icon-muted"
-                          strokeWidth={1.75}
-                          aria-hidden="true"
-                        />
-                      </div>
-
-                      <div>
-                        <h3>{modulo.titulo}</h3>
-                        <p className="rim-module-desc">{modulo.descricao}</p>
-                      </div>
-                    </div>
-
-                    <p className="rim-module-foot">{modulo.escopo}</p>
-                  </article>
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-          </Carousel>
+          <CarrosselFlutuanteModulos modulos={MODULOS_ECOSSISTEMA} />
         </div>
       </section>
 
@@ -662,4 +598,4 @@ export function SecaoSobrePlataforma(_props: SecaoSobrePlataformaProps) {
       </footer>
     </div>
   );
-}
+});

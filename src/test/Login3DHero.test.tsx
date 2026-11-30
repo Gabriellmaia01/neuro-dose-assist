@@ -148,8 +148,17 @@ describe("LadoHeroLogin (3D Dual-Video Hero & Sellix UI)", () => {
     expect(
       screen.getByRole("region", { name: "Carrossel de ferramentas clínicas" })
     ).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Módulo anterior" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Próximo módulo" })).toBeInTheDocument();
+    const btnAnterior = screen.getByRole("button", { name: "Módulo anterior" });
+    const btnProximo = screen.getByRole("button", { name: "Próximo módulo" });
+    expect(screen.getByText("01 / 08")).toBeInTheDocument();
+
+    fireEvent.click(btnProximo);
+    expect(screen.getByText("02 / 08")).toBeInTheDocument();
+
+    // Anel infinito: voltar duas posições a partir de 02 chega em 08 sem travar
+    fireEvent.click(btnAnterior);
+    fireEvent.click(btnAnterior);
+    expect(screen.getByText("08 / 08")).toBeInTheDocument();
     expect(
       screen.getByText(/Suporte tecnológico projetado para fortalecer o julgamento médico/i)
     ).toBeInTheDocument();
