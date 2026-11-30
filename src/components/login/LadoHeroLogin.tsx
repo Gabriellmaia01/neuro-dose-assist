@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type AnimationEvent } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Exact 3D background video & poster URLs from the reference specification (verbatim).
+ * Exact 3D background video & poster URLs preserved verbatim.
  */
 export const HERO_3D_VIDEO_URL =
   "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104036_bd6924f6-3c8e-417e-8465-6d03c8c2e9e6.mp4";
@@ -10,9 +10,7 @@ export const HERO_3D_POSTER_URL =
   "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp";
 
 const NAV_ITEMS = [
-  { id: "acesso-clinico", label: "Acesso Clínico" },
-  { id: "sobre-plataforma", label: "Fluxo Clínico" },
-  { id: "motor-farmacologico", label: "Farmacocinética" },
+  { id: "sobre-plataforma", label: "Fluxo clínico" },
   { id: "modulos-clinicos", label: "Módulos" },
   { id: "governanca-clinica", label: "Governança LGPD" },
 ] as const;
@@ -47,28 +45,29 @@ function detectarMovimentoReduzido(): boolean {
 }
 
 /**
- * LadoHeroLogin — Hero full-viewport (100dvh) com globo 3D em loop contínuo (cross-fade duplo),
- * tipografia Plus Jakarta Sans escalada pela unidade de referência (--u), menu glass responsivo
- * e coreografia de entrada única que se auto-remove ao finalizar.
+ * LadoHeroLogin — Palco 3D em vídeo duplo (cross-fade contínuo no ponto de loop)
+ * sobre estrutura de instrumento Rim: barra superior enxuta, tira de telemetria em Geist Mono,
+ * controle explícito de pausa e bloco tipográfico inferior em Switzer 500.
  */
 export function LadoHeroLogin({
   aoIrParaLogin,
   aoIrParaCadastro,
   aoIrParaSecao,
 }: LadoHeroLoginProps) {
-  // Arma sincronamente na primeira pintura apenas se não houver prefers-reduced-motion
   const [faseEntrada, setFaseEntrada] = useState<FaseEntrada>(() =>
     detectarMovimentoReduzido() ? "done" : "armed"
   );
   const [menuAberto, setMenuAberto] = useState(false);
+  const [videoPausado, setVideoPausado] = useState<boolean>(() => detectarMovimentoReduzido());
 
   const videoARef = useRef<HTMLVideoElement>(null);
   const videoBRef = useRef<HTMLVideoElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const safetyTimerRef = useRef<number | null>(null);
+  const pausadoRef = useRef<boolean>(videoPausado);
+  pausadoRef.current = videoPausado;
 
-  // A) Sequência de entrada — aguarda document.fonts.ready (teto 900ms) e limpa-se ao concluir
   useEffect(() => {
     if (faseEntrada !== "armed") return;
 
@@ -94,10 +93,10 @@ export function LadoHeroLogin({
       iniciado = true;
       window.clearTimeout(bootCeiling);
       setFaseEntrada("go");
-      safetyTimerRef.current = window.setTimeout(clean, 2600);
+      safetyTimerRef.current = window.setTimeout(clean, 1200);
     };
 
-    const bootCeiling = window.setTimeout(start, 900);
+    const bootCeiling = window.setTimeout(start, 600);
 
     const fontsApi = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts;
     if (fontsApi && fontsApi.ready && typeof fontsApi.ready.then === "function") {
@@ -114,7 +113,6 @@ export function LadoHeroLogin({
         safetyTimerRef.current = null;
       }
     };
-    // Executa apenas na montagem inicial
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -132,7 +130,6 @@ export function LadoHeroLogin({
     }
   };
 
-  // B) Menu mobile — fechar ao clicar fora ou pressionar Escape (devolvendo foco ao burger)
   useEffect(() => {
     if (!menuAberto) return;
 
@@ -160,7 +157,6 @@ export function LadoHeroLogin({
     };
   }, [menuAberto]);
 
-  // C) Cross-fade contínuo entre os dois elementos <video> no ponto de loop (FADE = 0.9s)
   useEffect(() => {
     const videoA = videoARef.current;
     const videoB = videoBRef.current;
@@ -172,7 +168,7 @@ export function LadoHeroLogin({
           v.pause();
         }
       } catch {
-        // Ignora ambientes sem suporte a HTMLMediaElement (ex.: JSDOM)
+        // Ignora ambientes sem suporte a HTMLMediaElement (JSDOM)
       }
     };
 
@@ -199,6 +195,7 @@ export function LadoHeroLogin({
     let swapTimer: number | null = null;
 
     const playSeguro = (v: HTMLVideoElement) => {
+      if (pausadoRef.current) return;
       try {
         if (typeof v.play === "function") {
           const p = v.play();
@@ -214,7 +211,7 @@ export function LadoHeroLogin({
     playSeguro(videoA);
 
     const tick = () => {
-      if (swapping || !cur.duration || Number.isNaN(cur.duration)) return;
+      if (pausadoRef.current || swapping || !cur.duration || Number.isNaN(cur.duration)) return;
       if (cur.duration - cur.currentTime > FADE) return;
 
       swapping = true;
@@ -247,6 +244,25 @@ export function LadoHeroLogin({
     };
   }, []);
 
+  const alternarPausaVideo = () => {
+    const proximo = !videoPausado;
+    setVideoPausado(proximo);
+    const ativo = videoBRef.current?.classList.contains("is-active")
+      ? videoBRef.current
+      : videoARef.current;
+    try {
+      if (proximo) {
+        videoARef.current?.pause();
+        videoBRef.current?.pause();
+      } else {
+        const p = ativo?.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    } catch {
+      // JSDOM fallback
+    }
+  };
+
   const navegarSecao = (secaoId: string) => {
     setMenuAberto(false);
     aoIrParaSecao(secaoId);
@@ -272,11 +288,10 @@ export function LadoHeroLogin({
         faseEntrada === "go" && "sx-anim sx-go"
       )}
     >
-      {/* Palco 3D em vídeo duplo com cross-fade invisível no ponto de loop */}
       <div
         className="sx-bg"
         role="img"
-        aria-label="Globo estilizado em matriz de pontos violeta com arcos luminosos pulsantes e malha 3D em rotação suave sobre campo estelar"
+        aria-label="Globo em malha orbital sobre fundo escuro com rotação contínua"
       >
         <video
           ref={videoARef}
@@ -310,74 +325,58 @@ export function LadoHeroLogin({
         </video>
       </div>
 
-      {/* Vinheta inferior sutil para transição contínua rumo ao portal clínico */}
       <div className="sx-hero-vignette" aria-hidden="true" />
 
-      {/* Barra de navegação superior */}
+      {/* Barra superior de instrumento */}
       <header className="sx-nav">
-        <a
-          href="#acesso-clinico"
-          onClick={(e) => {
-            e.preventDefault();
-            acionarLogin();
-          }}
-          className="sx-logo"
-        >
-          NeuroDose
-        </a>
+        <div className="sx-nav-inner">
+          <a
+            href="#acesso-clinico"
+            aria-label="NeuroDose Assist, abrir identificação clínica"
+            onClick={(e) => { e.preventDefault(); acionarLogin(); }}
+            className="sx-logo"
+          >
+            NeuroDose
+          </a>
 
-        <nav className="sx-nav-links" aria-label="Seções do projeto">
-          {NAV_ITEMS.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              onClick={(e) => {
-                e.preventDefault();
-                navegarSecao(item.id);
-              }}
+          <nav className="sx-nav-links" aria-label="Seções do projeto">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => { e.preventDefault(); navegarSecao(item.id); }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="sx-nav-actions">
+            <button
+              type="button"
+              onClick={acionarCadastro}
+              className="rim-btn rim-btn--sm"
             >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <div className="sx-nav-actions">
-          <button
-            type="button"
-            onClick={acionarLogin}
-            className="sx-btn sx-btn-login"
-          >
-            Entrar
-          </button>
+              <span>Criar Conta</span>
+              <SellixArrow />
+            </button>
+          </div>
 
           <button
+            ref={burgerRef}
             type="button"
-            onClick={acionarCadastro}
-            className="sx-btn sx-btn-nav-start"
+            id="burger"
+            className="sx-burger"
+            aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menuAberto}
+            aria-controls="menu"
+            onClick={(e) => { e.stopPropagation(); setMenuAberto((prev) => !prev); }}
           >
-            <span>Criar Conta</span>
-            <SellixArrow />
+            <span />
           </button>
         </div>
-
-        <button
-          ref={burgerRef}
-          type="button"
-          id="burger"
-          className="sx-burger"
-          aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
-          aria-expanded={menuAberto}
-          aria-controls="menu"
-          onClick={(e) => {
-            e.stopPropagation();
-            setMenuAberto((prev) => !prev);
-          }}
-        >
-          <span />
-        </button>
       </header>
 
-      {/* Painel mobile em vidro fosco */}
       <nav
         ref={menuRef}
         id="menu"
@@ -388,23 +387,15 @@ export function LadoHeroLogin({
           <a
             key={item.id}
             href={`#${item.id}`}
-            onClick={(e) => {
-              e.preventDefault();
-              navegarSecao(item.id);
-            }}
+            onClick={(e) => { e.preventDefault(); navegarSecao(item.id); }}
           >
             {item.label}
           </a>
         ))}
 
-        <div className="sx-divider" role="separator" />
-
         <a
           href="#acesso-clinico"
-          onClick={(e) => {
-            e.preventDefault();
-            acionarLogin();
-          }}
+          onClick={(e) => { e.preventDefault(); acionarLogin(); }}
         >
           Entrar na plataforma
         </a>
@@ -412,59 +403,77 @@ export function LadoHeroLogin({
         <a
           href="#acesso-clinico"
           className="sx-m-start"
-          onClick={(e) => {
-            e.preventDefault();
-            acionarCadastro();
-          }}
+          onClick={(e) => { e.preventDefault(); acionarCadastro(); }}
         >
           <span>Criar Conta</span>
           <SellixArrow />
         </a>
       </nav>
 
-      {/* Conteúdo central do Hero */}
-      <div className="sx-hero-inner">
-        <h1>
-          <span className="sx-ln">
-            <span className="sx-ln-i">Decisão clínica</span>
-          </span>
-          <span className="sx-ln">
-            <span className="sx-ln-i">em tempo real</span>
-          </span>
-        </h1>
-
-        <p className="sx-sub">
-          Valide faixas terapêuticas seguras, monitore interações medicamentosas,
-          <br />
-          acompanhe escalas clínicas e estado subjetivo pós-dose com precisão,
-          <br />e opere em consultório individual ou equipe médica integrada.
-        </p>
-
-        <div className="sx-ctas">
-          <button
-            type="button"
-            onClick={acionarLogin}
-            className="sx-btn sx-btn-lg sx-btn-primary"
-          >
-            <span>Acessar Plataforma</span>
-            <SellixArrow />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navegarSecao("sobre-plataforma")}
-            className="sx-btn sx-btn-lg sx-btn-ghost"
-          >
-            <span>Explorar o Projeto</span>
-            <SellixArrow />
-          </button>
-        </div>
+      {/* Controle visível de pausa do vídeo em loop (WCAG 2.2.2 / Gate 18) */}
+      <div className="sx-hero-loop-bar">
+        <button
+          type="button"
+          onClick={alternarPausaVideo}
+          aria-pressed={videoPausado}
+          className="rim-btn rim-btn--sm"
+        >
+          {videoPausado ? "Retomar vídeo" : "Pausar vídeo"}
+        </button>
       </div>
 
-      {/* Indicador discreto de rolagem para o portal de login e documentação do projeto */}
-      <div className="sx-scroll-hint" aria-hidden="true">
-        <span className="sx-scroll-dot" />
-        <span>Autenticação clínica &amp; arquitetura completa abaixo</span>
+      {/* Tira de telemetria na base da captura orbital (Rim § Surfaces) */}
+      <div className="sx-hero-telemetry">
+        <dl className="rim-container sx-hero-telemetry-grid">
+          <div className="sx-hero-datum">
+            <dt>Formulário padrão</dt>
+            <dd>22 fármacos / 8 classes</dd>
+          </div>
+          <div className="sx-hero-datum">
+            <dt>Motor de interações</dt>
+            <dd>3 níveis de gravidade</dd>
+          </div>
+          <div className="sx-hero-datum">
+            <dt>Leitura longitudinal</dt>
+            <dd>0h UTC a +30d UTC</dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Ledge tipográfico principal */}
+      <div className="sx-hero-inner">
+        <div className="rim-container sx-hero-ledge">
+          <h1>
+            <span className="sx-ln">
+              <span className="sx-ln-i">Decisão clínica em tempo real.</span>
+            </span>
+          </h1>
+
+          <div className="sx-hero-copy">
+            <p className="sx-sub">
+              Faixas terapêuticas validadas, interações rastreadas e resposta pós-dose em um único prontuário.
+            </p>
+
+            <div className="sx-ctas">
+              <button
+                type="button"
+                onClick={acionarLogin}
+                className="rim-btn rim-btn--primary"
+              >
+                <span>Acessar Plataforma</span>
+                <SellixArrow />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navegarSecao("sobre-plataforma")}
+                className="rim-btn sx-btn-ghost"
+              >
+                <span>Explorar o Projeto</span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

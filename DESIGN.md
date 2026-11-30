@@ -96,11 +96,18 @@ typography:
     lineHeight: 1.2
     letterSpacing: "0.06em"
   login-hero-3d:
-    fontFamily: "'Plus Jakarta Sans', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif"
-    fontSize: "5.125rem"
+    fontFamily: "'Switzer', 'IBM Plex Sans', ui-sans-serif, system-ui, sans-serif"
+    fontSize: "5.25rem"
     fontWeight: 500
-    lineHeight: 1.04
-    letterSpacing: "-0.02em"
+    lineHeight: 1.02
+    letterSpacing: "-0.04em"
+  login-rim-mono:
+    fontFamily: "'Geist Mono', ui-monospace, monospace"
+    fontSize: "0.875rem"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "0em"
+    fontFeature: "'tnum' 1"
 rounded:
   xs: "4px"
   sm: "6px"

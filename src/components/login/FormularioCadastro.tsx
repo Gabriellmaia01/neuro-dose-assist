@@ -3,8 +3,7 @@ import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { type PropriedadesFormularioCadastro } from "@/lib/tiposLogin";
 
 /**
- * Formulário de criação de conta (email e senha).
- * Recebe handlers e estado via props (ISP).
+ * Formulário de criação de conta profissional.
  */
 export function FormularioCadastro({
   email,
@@ -13,61 +12,48 @@ export function FormularioCadastro({
   aoMudarEmail,
   aoMudarSenha,
   aoEnviar,
+  idPrefix = "",
 }: PropriedadesFormularioCadastro) {
   const [mostrarSenha, setMostrarSenha] = useState(false);
+  const emailId = `${idPrefix}signup-email`;
+  const passwordId = `${idPrefix}signup-password`;
 
   return (
-    <form onSubmit={aoEnviar} className="space-y-5">
-      {/* Campo de e-mail */}
-      <div className="space-y-2">
-        <label
-          htmlFor="signup-email"
-          className="block text-[13px] font-medium text-[var(--login-light-label)]"
-        >
+    <form onSubmit={aoEnviar} className="rim-form">
+      <div className="rim-field">
+        <label htmlFor={emailId} className="rim-label">
           E-mail profissional
         </label>
-        <div className="relative">
-          <Mail
-            className="w-[18px] h-[18px] text-[var(--login-light-icon)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
+        <div className="rim-input-wrap">
+          <Mail className="rim-input-icon" strokeWidth={1.5} aria-hidden="true" />
           <input
-            id="signup-email"
+            id={emailId}
             type="email"
             autoComplete="email"
             placeholder="nome@clinica.med.br"
             value={email}
             onChange={(e) => aoMudarEmail(e.target.value)}
-            className="login-input pl-[42px] pr-3.5"
+            className="login-input"
             required
             disabled={carregando}
           />
         </div>
       </div>
 
-      {/* Campo de senha */}
-      <div className="space-y-2">
-        <label
-          htmlFor="signup-password"
-          className="block text-[13px] font-medium text-[var(--login-light-label)]"
-        >
+      <div className="rim-field">
+        <label htmlFor={passwordId} className="rim-label">
           Chave de acesso
         </label>
-        <div className="relative">
-          <Lock
-            className="w-[18px] h-[18px] text-[var(--login-light-icon)] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
-            strokeWidth={1.5}
-            aria-hidden="true"
-          />
+        <div className="rim-input-wrap">
+          <Lock className="rim-input-icon" strokeWidth={1.5} aria-hidden="true" />
           <input
-            id="signup-password"
+            id={passwordId}
             type={mostrarSenha ? "text" : "password"}
             autoComplete="new-password"
-            placeholder="Crie uma chave de acesso"
+            placeholder="******"
             value={senha}
             onChange={(e) => aoMudarSenha(e.target.value)}
-            className="login-input pl-[42px] pr-12"
+            className="login-input login-input--with-toggle"
             required
             minLength={6}
             disabled={carregando}
@@ -75,27 +61,24 @@ export function FormularioCadastro({
           <button
             type="button"
             onClick={() => setMostrarSenha((prev) => !prev)}
-            className="login-icon-btn absolute right-1 top-1/2 -translate-y-1/2"
+            className="login-icon-btn"
             aria-label={mostrarSenha ? "Ocultar chave de acesso" : "Mostrar chave de acesso"}
             disabled={carregando}
           >
             {mostrarSenha ? (
-              <EyeOff className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
+              <EyeOff className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             ) : (
-              <Eye className="w-[18px] h-[18px]" strokeWidth={1.5} aria-hidden="true" />
+              <Eye className="w-4 h-4" strokeWidth={1.5} aria-hidden="true" />
             )}
           </button>
         </div>
-        <p className="text-[12px] text-[var(--login-light-text-secondary)]">
-          Utilize pelo menos 6 caracteres.
-        </p>
+        <p className="rim-help-line">Utilize pelo menos 6 caracteres.</p>
       </div>
 
-      {/* Botão primário */}
       <div className="pt-1">
         <button
           type="submit"
-          className="login-btn-primary"
+          className="rim-btn rim-btn--primary w-full"
           disabled={carregando}
           aria-busy={carregando}
         >

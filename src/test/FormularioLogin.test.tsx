@@ -84,4 +84,23 @@ describe("FormularioLogin", () => {
 
     expect(aoEsqueceuSenha).toHaveBeenCalledTimes(1);
   });
+
+  it("exibe o rótulo interativo \"Entrar\" na camada de hover sem seta no estado de repouso", () => {
+    render(
+      <FormularioLogin
+        email=""
+        senha=""
+        carregando={false}
+        aoMudarEmail={vi.fn()}
+        aoMudarSenha={vi.fn()}
+        aoEnviar={vi.fn()}
+      />
+    );
+
+    const botao = screen.getByRole("button", { name: "Acessar painel clínico" });
+    expect(botao).toHaveTextContent("Acessar painel clínico");
+    expect(botao).toHaveTextContent("Entrar");
+    // Apenas o ícone da camada de hover (aria-hidden) contém a seta para a direita
+    expect(botao.querySelectorAll("svg")).toHaveLength(1);
+  });
 });

@@ -6,6 +6,7 @@ import {
   LadoHeroLogin,
 } from "@/components/login/LadoHeroLogin";
 import { SecaoSobrePlataforma } from "@/components/login/SecaoSobrePlataforma";
+import { SheetAutenticacaoLogin } from "@/components/login/SheetAutenticacaoLogin";
 
 describe("LadoHeroLogin (3D Dual-Video Hero & Sellix UI)", () => {
   beforeEach(() => {
@@ -134,8 +135,8 @@ describe("LadoHeroLogin (3D Dual-Video Hero & Sellix UI)", () => {
     expect(document.activeElement).toBe(burger);
   });
 
-  it("exibe todos os 8 módulos clínicos e a governança sem o catálogo técnico de arquitetura", () => {
-    render(
+  it("exibe todos os 8 módulos clínicos, a governança e o catálogo animado de comentários em duas filas", () => {
+    const { container } = render(
       <SecaoSobrePlataforma
         aoVoltarParaLogin={vi.fn()}
         aoIrParaCadastro={vi.fn()}
@@ -145,8 +146,60 @@ describe("LadoHeroLogin (3D Dual-Video Hero & Sellix UI)", () => {
     expect(screen.getByText(/Dashboard Clínico/i)).toBeInTheDocument();
     expect(screen.getByText(/Clínica Multi-usuário/i)).toBeInTheDocument();
     expect(
+      screen.getByRole("region", { name: "Carrossel de ferramentas clínicas" })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Módulo anterior" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Próximo módulo" })).toBeInTheDocument();
+    expect(
       screen.getByText(/Suporte tecnológico projetado para fortalecer o julgamento médico/i)
     ).toBeInTheDocument();
-    expect(screen.queryByText(/Infraestrutura moderna, auditável e pronta para produção/i)).not.toBeInTheDocument();
+    expect(
+      screen.queryByText(/Infraestrutura moderna, auditável e pronta para produção/i)
+    ).not.toBeInTheDocument();
+
+    // Catálogo de comentários com duas filas (normal e reversa) e pausa no hover
+    const marquees = container.querySelectorAll("#comentarios-clinicos .sx-marquee");
+    expect(marquees).toHaveLength(2);
+    expect(marquees[0].classList.contains("sx-marquee-pause")).toBe(true);
+    expect(marquees[1].classList.contains("sx-marquee-pause")).toBe(true);
+    expect(marquees[0].querySelector(".sx-marquee-reverse")).toBeNull();
+    expect(marquees[1].querySelector(".sx-marquee-reverse")).not.toBeNull();
+    expect(screen.getAllByText(/Sertralina/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/Clonazepam/i).length).toBeGreaterThan(0);
+  });
+
+  it("abre a gaveta lateral (Sheet) pela direita com Identificação clínica e troca entre Entrar e Novo cadastro", () => {
+    const aoTrocarAba = vi.fn();
+    const aoEsqueceuSenha = vi.fn();
+
+    render(
+      <SheetAutenticacaoLogin
+        aberto
+        abaAtiva="login"
+        abaAlterada={false}
+        email=""
+        senha=""
+        carregando={false}
+        aoMudarAberto={vi.fn()}
+        aoTrocarAba={aoTrocarAba}
+        aoMudarEmail={vi.fn()}
+        aoMudarSenha={vi.fn()}
+        aoEntrar={vi.fn((e) => e.preventDefault())}
+        aoCriarConta={vi.fn((e) => e.preventDefault())}
+        aoEntrarComGoogle={vi.fn()}
+        aoEsqueceuSenha={aoEsqueceuSenha}
+      />
+    );
+
+    expect(screen.getByText("Identificação clínica")).toBeInTheDocument();
+    expect(screen.getByLabelText("E-mail clínico")).toBeInTheDocument();
+    expect(screen.getByLabelText("Chave de acesso")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Continuar com Google" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("tab", { name: "Novo cadastro" }));
+    expect(aoTrocarAba).toHaveBeenCalledWith("signup");
+
+    fireEvent.click(screen.getByRole("button", { name: "Recuperar chave" }));
+    expect(aoEsqueceuSenha).toHaveBeenCalledTimes(1);
   });
 });
