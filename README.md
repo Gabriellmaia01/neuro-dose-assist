@@ -134,6 +134,9 @@ npm install
 # 3. Crie o arquivo .env a partir de .env.example e preencha as variáveis necessárias
 cp .env.example .env
 
+# 4. Rode o SpringBoot
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+
 # 4. Inicie o servidor de desenvolvimento
 npm run dev
 ```
