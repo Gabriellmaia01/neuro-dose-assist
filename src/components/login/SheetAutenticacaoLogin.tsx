@@ -77,7 +77,7 @@ export function SheetAutenticacaoLogin({
         className="login-sheet-theme rim-sheet-panel"
       >
         <div className="mt-2">
-          <SheetHeader className="text-left">
+          <SheetHeader className="text-left pr-8">
             <SheetTitle className="rim-sheet-title">
               {abaAtiva === "login" ? "Identificação clínica" : "Novo cadastro"}
             </SheetTitle>

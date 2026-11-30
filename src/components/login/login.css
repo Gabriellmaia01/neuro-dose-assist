@@ -97,7 +97,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: var(--z-sticky-nav);
+  z-index: 40;
   background-color: var(--color-paper);
   color: var(--color-ink);
   border-bottom: var(--rule-hair) solid var(--color-rule-2);
@@ -279,7 +279,7 @@
   top: 64px;
   right: var(--gutter);
   left: var(--gutter);
-  z-index: var(--z-dropdown);
+  z-index: 45;
   display: none;
   flex-direction: column;
   padding: var(--space-md);
@@ -1365,10 +1365,11 @@
 /* ---------- 8. RIGHT-SIDE AUTH SHEET, FORMS & INTERACTIVE HOVER SUBMIT ---------- */
 .rim-sheet-panel {
   width: 100%;
+  z-index: var(--z-modal);
   background-color: var(--color-paper);
   border-left: var(--rule-hair) solid var(--color-rule);
   color: var(--color-ink);
-  padding: var(--space-lg);
+  padding: var(--space-xl) var(--space-lg) var(--space-lg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1379,7 +1380,7 @@
 @media (min-width: 40rem) {
   .rim-sheet-panel {
     max-width: 440px;
-    padding: var(--space-xl);
+    padding: var(--space-2xl) var(--space-xl) var(--space-xl);
   }
 }
 
