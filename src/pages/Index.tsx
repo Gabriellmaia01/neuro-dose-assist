@@ -85,10 +85,16 @@ export default function PainelDeControle() {
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5"
           >
             {[0, 1, 2, 3].map((i) => (
-              <div key={i} className="nd-card p-5 space-y-3">
-                <div className="nd-skeleton h-4 w-28" />
-                <div className="nd-skeleton h-9 w-16" />
-                <div className="nd-skeleton h-3.5 w-32" />
+              <div key={i} className="nd-card p-5 min-h-[168px] flex flex-col justify-between">
+                <div className="flex items-center justify-between">
+                  <div className="nd-skeleton h-4 w-28" />
+                  <div className="nd-skeleton h-8 w-8 rounded-full" />
+                </div>
+                <div className="space-y-2 my-3">
+                  <div className="nd-skeleton h-9 w-16" />
+                  <div className="nd-skeleton h-3.5 w-36" />
+                </div>
+                <div className="nd-skeleton h-5 w-28 rounded-full" />
               </div>
             ))}
           </div>
@@ -99,12 +105,15 @@ export default function PainelDeControle() {
           />
         )}
 
-        {/* 3. Faixa intermediária: Telemetria (full em lg/xl, 6 cols em 2xl) + Próxima Consulta + Alertas */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-2 2xl:col-span-6 min-w-0">
+        {/* 3. Faixa intermediária: Telemetria (6 cols em xl) + Próximo atendimento (3 cols) + Alertas (3 cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-2 xl:col-span-6 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-4 h-full">
-                <div className="nd-skeleton h-5 w-52" />
+              <div className="nd-card p-6 min-h-[348px] flex flex-col justify-between gap-4 h-full">
+                <div className="space-y-2">
+                  <div className="nd-skeleton h-5 w-52" />
+                  <div className="nd-skeleton h-3.5 w-64" />
+                </div>
                 <div className="nd-skeleton h-56 w-full" />
               </div>
             ) : (
@@ -112,11 +121,15 @@ export default function PainelDeControle() {
             )}
           </div>
 
-          <div className="2xl:col-span-3 min-w-0">
+          <div className="xl:col-span-3 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-4 h-full">
+              <div className="nd-card p-6 min-h-[348px] flex flex-col justify-between gap-4 h-full">
                 <div className="nd-skeleton h-5 w-36" />
-                <div className="nd-skeleton h-16 w-full" />
+                <div className="space-y-3 my-auto">
+                  <div className="nd-skeleton h-6 w-40" />
+                  <div className="nd-skeleton h-4 w-32" />
+                  <div className="nd-skeleton h-5 w-24 rounded-full" />
+                </div>
                 <div className="nd-skeleton h-11 w-full rounded-full" />
               </div>
             ) : (
@@ -124,12 +137,18 @@ export default function PainelDeControle() {
             )}
           </div>
 
-          <div className="2xl:col-span-3 min-w-0">
+          <div className="xl:col-span-3 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-3 h-full">
-                <div className="nd-skeleton h-5 w-32" />
-                <div className="nd-skeleton h-12 w-full" />
-                <div className="nd-skeleton h-12 w-full" />
+              <div className="nd-card p-6 min-h-[348px] flex flex-col justify-between gap-3 h-full">
+                <div className="flex items-center justify-between">
+                  <div className="nd-skeleton h-5 w-32" />
+                  <div className="nd-skeleton h-8 w-20 rounded-full" />
+                </div>
+                <div className="space-y-2.5 flex-1">
+                  <div className="nd-skeleton h-16 w-full" />
+                  <div className="nd-skeleton h-16 w-full" />
+                  <div className="nd-skeleton h-16 w-full" />
+                </div>
               </div>
             ) : (
               <AlertsCard alerts={alertas} />
@@ -137,40 +156,55 @@ export default function PainelDeControle() {
           </div>
         </div>
 
-        {/* 4. Faixa inferior: Pacientes Recentes + Índice Semicircular único de Eficácia + Última Aplicação */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-12 gap-5 items-stretch">
-          <div className="lg:col-span-2 2xl:col-span-5 min-w-0">
+        {/* 4. Faixa inferior: Pacientes Recentes (5 cols) + Índice de Eficácia (4 cols) + Última Aplicação (3 cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-12 gap-5 items-stretch">
+          <div className="lg:col-span-2 xl:col-span-5 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-4 h-full">
-                <div className="nd-skeleton h-5 w-44" />
-                <div className="nd-skeleton h-14 w-full" />
-                <div className="nd-skeleton h-14 w-full" />
+              <div className="nd-card p-6 min-h-[336px] flex flex-col justify-between gap-4 h-full">
+                <div className="flex items-center justify-between">
+                  <div className="nd-skeleton h-5 w-44" />
+                  <div className="nd-skeleton h-8 w-24 rounded-full" />
+                </div>
+                <div className="space-y-2 flex-1">
+                  <div className="nd-skeleton h-14 w-full" />
+                  <div className="nd-skeleton h-14 w-full" />
+                  <div className="nd-skeleton h-14 w-full" />
+                </div>
               </div>
             ) : (
               <RecentPatients patients={pacientesRecentes} />
             )}
           </div>
 
-          <div className="2xl:col-span-4 min-w-0">
+          <div className="xl:col-span-4 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-4 h-full">
-                <div className="nd-skeleton h-5 w-36" />
-                <div className="nd-skeleton h-36 w-full" />
+              <div className="nd-card p-6 min-h-[336px] flex flex-col justify-between gap-4 h-full">
+                <div className="flex items-center justify-between">
+                  <div className="nd-skeleton h-5 w-36" />
+                  <div className="nd-skeleton h-8 w-20 rounded-full" />
+                </div>
+                <div className="nd-skeleton h-40 w-full" />
+                <div className="nd-skeleton h-4 w-full" />
               </div>
             ) : (
               <EfficacyGaugeCard
                 efficacy={estatisticas.eficaciaMedia}
                 dosesCount={estatisticas.dosesUltimos7Dias}
                 inferencesCount={estatisticas.inferenciasIA}
+                trend={estatisticas.tendenciaEficacia}
               />
             )}
           </div>
 
-          <div className="2xl:col-span-3 min-w-0">
+          <div className="xl:col-span-3 min-w-0">
             {carregando ? (
-              <div className="nd-card p-6 space-y-4 h-full">
+              <div className="nd-card p-6 min-h-[336px] flex flex-col justify-between gap-4 h-full">
                 <div className="nd-skeleton h-5 w-32" />
-                <div className="nd-skeleton h-12 w-24" />
+                <div className="space-y-2.5 my-auto">
+                  <div className="nd-skeleton h-10 w-24" />
+                  <div className="nd-skeleton h-4 w-36" />
+                  <div className="nd-skeleton h-5 w-28 rounded-full" />
+                </div>
                 <div className="nd-skeleton h-11 w-full rounded-full" />
               </div>
             ) : (

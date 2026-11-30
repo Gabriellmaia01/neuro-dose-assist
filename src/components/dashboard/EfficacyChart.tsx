@@ -1,4 +1,4 @@
-import { memo, useMemo } from "react";
+import { memo, useEffect, useMemo, useState } from "react";
 import {
   ComposedChart,
   Bar,
@@ -110,6 +110,20 @@ export const EfficacyChart = memo(function EfficacyChart({
   className,
   embedded = false,
 }: EfficacyChartProps) {
+  const [compacto, setCompacto] = useState<boolean>(() =>
+    typeof window !== "undefined" && typeof window.matchMedia === "function"
+      ? window.matchMedia("(max-width: 639px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
+    const mq = window.matchMedia("(max-width: 639px)");
+    const onChange = (e: MediaQueryListEvent) => setCompacto(e.matches);
+    setCompacto(mq.matches);
+    mq.addEventListener?.("change", onChange);
+    return () => mq.removeEventListener?.("change", onChange);
+  }, []);
   const {
     hasData,
     doseTicks,
@@ -209,20 +223,20 @@ export const EfficacyChart = memo(function EfficacyChart({
           </p>
           <Link to="/dose" className="nd-btn-outline-pill mt-4">
             <Plus className="w-4 h-4 text-[var(--nd-primary)]" strokeWidth={1.75} aria-hidden="true" />
-            <span>Nova aplicação</span>
+            <span>Registrar nova dose</span>
           </Link>
         </div>
       ) : (
         <div
           role="img"
           aria-label={accessibleSummary}
-          className="h-56 w-full overflow-x-auto"
+          className="h-56 w-full"
         >
-          <div className="h-full min-w-[320px]">
+          <div className="h-full w-full">
             <ResponsiveContainer width="100%" height="100%">
               <ComposedChart
                 data={data}
-                margin={{ top: 8, right: 12, left: -6, bottom: 2 }}
+                margin={{ top: 8, right: compacto ? 8 : 12, left: -6, bottom: 2 }}
               >
                 <CartesianGrid
                   stroke="var(--nd-border)"
@@ -261,6 +275,7 @@ export const EfficacyChart = memo(function EfficacyChart({
                 <YAxis
                   yAxisId="dose"
                   orientation="right"
+                  hide={compacto}
                   domain={[0, doseMaxDomain]}
                   ticks={doseTicks}
                   tickFormatter={(value: number) => `${value} mg`}
@@ -283,7 +298,7 @@ export const EfficacyChart = memo(function EfficacyChart({
                   yAxisId="efficacy"
                   dataKey="efficacy"
                   name="efficacy"
-                  barSize={26}
+                  barSize={compacto ? 18 : 26}
                   radius={[8, 8, 2, 2]}
                   isAnimationActive={false}
                 >

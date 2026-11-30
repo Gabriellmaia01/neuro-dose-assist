@@ -13,7 +13,7 @@ export function CabecalhoPainel({ estatisticas }: PropriedadesCabecalhoPainel) {
   return (
     <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div className="space-y-1 min-w-0">
-        <h1 className="login-display text-[24px] sm:text-[28px] leading-[1.18] text-[var(--nd-text)]">
+        <h1 className="nd-page-title text-[26px] sm:text-[32px] text-[var(--nd-text)]">
           Centro de Telemetria e Decisão Farmacológica
         </h1>
         <p className="text-[14px] sm:text-[15px] font-normal leading-[1.5] text-[var(--nd-text-secondary)]">

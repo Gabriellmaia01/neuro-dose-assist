@@ -39,12 +39,12 @@ export function LastDoseCard({
       label: "Risco mínimo",
     },
     medium: {
-      bg: "bg-[var(--nd-warning-bg)] text-[var(--nd-warning)]",
+      bg: "bg-[var(--nd-warning-bg)] text-[var(--nd-warning)] border border-[var(--nd-warning)]/30",
       icon: AlertTriangle,
       label: "Risco moderado",
     },
     high: {
-      bg: "bg-[var(--nd-error-bg)] text-[var(--nd-error)]",
+      bg: "bg-[var(--nd-error-bg)] text-[var(--nd-error)] border border-[var(--nd-error)]/30",
       icon: AlertCircle,
       label: "Risco elevado",
     },
@@ -100,7 +100,7 @@ export function LastDoseCard({
         className="relative z-10 inline-flex items-center justify-center gap-2 w-full h-11 rounded-full bg-[var(--nd-surface)] text-[var(--nd-primary-deep)] text-[14px] font-semibold hover:bg-[var(--nd-accent-soft)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nd-dark-accent-soft)]"
       >
         <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-        <span>Nova aplicação</span>
+        <span>Registrar nova dose</span>
       </Link>
     </section>
   );
