@@ -1,0 +1,128 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+html:has(.login-shell) {
+  scrollbar-color: var(--color-muted) var(--color-paper);
+  scroll-padding-top: var(--space-3xl);
+}
+
+body:has(.login-shell) {
+  background-color: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.login-shell ::selection,
+.login-sheet-theme ::selection,
+.login-dialog-theme ::selection {
+  background: color-mix(in oklab, var(--color-accent) 35%, transparent);
+  color: var(--color-ink);
+}
+
+.login-shell :focus-visible,
+.login-sheet-theme :focus-visible,
+.login-dialog-theme :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.login-shell a,
+.login-sheet-theme a,
+.login-dialog-theme a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+.login-shell h1,
+.login-shell h2,
+.login-shell h3,
+.login-sheet-theme h2,
+.login-dialog-theme h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-synthesis: none;
+  letter-spacing: var(--tracking-display);
+  line-height: 1.04;
+  overflow-wrap: break-word;
+  min-width: 0;
+  text-wrap: balance;
+}
+
+.login-shell h1 {
+  max-width: 18ch;
+  font-size: var(--text-display);
+}
+
+.login-shell h2 {
+  max-width: 28ch;
+  font-size: var(--text-section);
+  letter-spacing: var(--tracking-section);
+}
+
+.login-shell h3 {
+  max-width: 38ch;
+  font-size: var(--text-title);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.login-shell p,
+.login-sheet-theme p,
+.login-dialog-theme p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.login-shell img,
+.login-shell video {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+.login-shell svg,
+.login-sheet-theme svg,
+.login-dialog-theme svg {
+  display: block;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.login-shell button,
+.login-shell input,
+.login-sheet-theme button,
+.login-sheet-theme input,
+.login-dialog-theme button,
+.login-dialog-theme input {
+  font: inherit;
+}
+
+.rim-measure,
+.nd-tabular {
+  font-family: var(--font-outlier);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-shell *:not(.keep-motion),
+  .login-shell *:not(.keep-motion)::before,
+  .login-shell *:not(.keep-motion)::after,
+  .login-sheet-theme *:not(.keep-motion),
+  .login-dialog-theme *:not(.keep-motion) {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

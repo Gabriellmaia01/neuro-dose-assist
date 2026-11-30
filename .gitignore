@@ -27,6 +27,7 @@ backend/src/main/resources/application-local.yml
 
 # Editor directories and files
 .agent/
+.hallmark/
 .vscode/*
 !.vscode/extensions.json
 .idea

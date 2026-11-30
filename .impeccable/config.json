@@ -1,0 +1,15 @@
+{
+  "detector": {
+    "ignoreRules": [
+      "marquee"
+    ],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-28T16:08:04.542Z"
+      }
+    ]
+  }
+}

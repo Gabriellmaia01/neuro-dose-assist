@@ -15,6 +15,8 @@ export interface PropriedadesFormularioLogin {
   aoEnviar: (e: React.FormEvent) => void;
   /** Acionado ao clicar em "Esqueceu a senha?". Opcional para não quebrar usos existentes. */
   aoEsqueceuSenha?: () => void;
+  /** Prefixo opcional para evitar colisões de IDs quando montado em Sheet/Modal. */
+  idPrefix?: string;
 }
 
 /**
@@ -27,6 +29,8 @@ export interface PropriedadesFormularioCadastro {
   aoMudarEmail: (valor: string) => void;
   aoMudarSenha: (valor: string) => void;
   aoEnviar: (e: React.FormEvent) => void;
+  /** Prefixo opcional para evitar colisões de IDs quando montado em Sheet/Modal. */
+  idPrefix?: string;
 }
 
 /**

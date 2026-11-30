@@ -1,183 +1,480 @@
-import { ArrowDown, Brain, ShieldCheck, Activity, Pill } from "lucide-react";
+import { useEffect, useRef, useState, type AnimationEvent } from "react";
+import { cn } from "@/lib/utils";
 
-const PILARES_CLINICOS = [
-  {
-    icon: Pill,
-    titulo: "Faixas min–max",
-    descricao: "Validação posológica por\u00A0medicamento",
-  },
-  {
-    icon: ShieldCheck,
-    titulo: "Interações",
-    descricao: "Alertas leves, moderados e\u00A0graves",
-  },
-  {
-    icon: Activity,
-    titulo: "Análise pós-dose",
-    descricao: "Humor, energia, sono e efeitos\u00A0adversos",
-  },
+/**
+ * Exact 3D background video & poster URLs preserved verbatim.
+ */
+export const HERO_3D_VIDEO_URL =
+  "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260912_104036_bd6924f6-3c8e-417e-8465-6d03c8c2e9e6.mp4";
+export const HERO_3D_POSTER_URL =
+  "https://d2ol7oe51mr4n9.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/82e7eb75-c65f-490a-99b5-f3d1cad54200.webp";
+
+const NAV_ITEMS = [
+  { id: "sobre-plataforma", label: "Fluxo clínico" },
+  { id: "modulos-clinicos", label: "Módulos" },
+  { id: "governanca-clinica", label: "Governança LGPD" },
 ] as const;
 
-interface LadoHeroLoginProps {
-  aoExplorar: () => void;
+export function SellixArrow({ className = "sx-arw" }: { className?: string }) {
+  return (
+    <svg className={className} viewBox="0 0 12 10" fill="none" aria-hidden="true">
+      <path
+        d="M0.8 5h10M7.1 1.4 10.9 5l-3.8 3.6"
+        stroke="currentColor"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+export interface LadoHeroLoginProps {
+  aoIrParaLogin: () => void;
+  aoIrParaCadastro: () => void;
+  aoIrParaSecao: (secaoId: string) => void;
+}
+
+type FaseEntrada = "done" | "armed" | "go";
+
+function detectarMovimentoReduzido(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
- * LadoHeroLogin - Painel editorial esquerdo da tela de login.
- * Apresenta a tese clínica em tipografia editorial, a curva farmacocinética sobre o plano arquitetural e os 3 pilares reais.
+ * LadoHeroLogin — Palco 3D em vídeo duplo (cross-fade contínuo no ponto de loop)
+ * sobre estrutura de instrumento Rim: barra superior enxuta, tira de telemetria em Geist Mono,
+ * controle explícito de pausa e bloco tipográfico inferior em Switzer 500.
  */
-export function LadoHeroLogin({ aoExplorar }: LadoHeroLoginProps) {
+export function LadoHeroLogin({
+  aoIrParaLogin,
+  aoIrParaCadastro,
+  aoIrParaSecao,
+}: LadoHeroLoginProps) {
+  const [faseEntrada, setFaseEntrada] = useState<FaseEntrada>(() =>
+    detectarMovimentoReduzido() ? "done" : "armed"
+  );
+  const [menuAberto, setMenuAberto] = useState(false);
+  const [videoPausado, setVideoPausado] = useState<boolean>(() => detectarMovimentoReduzido());
+
+  const videoARef = useRef<HTMLVideoElement>(null);
+  const videoBRef = useRef<HTMLVideoElement>(null);
+  const burgerRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLElement>(null);
+  const safetyTimerRef = useRef<number | null>(null);
+  const pausadoRef = useRef<boolean>(videoPausado);
+  pausadoRef.current = videoPausado;
+
+  useEffect(() => {
+    if (faseEntrada !== "armed") return;
+
+    if (detectarMovimentoReduzido()) {
+      setFaseEntrada("done");
+      return;
+    }
+
+    let iniciado = false;
+    let cancelado = false;
+
+    const clean = () => {
+      if (cancelado) return;
+      if (safetyTimerRef.current !== null) {
+        window.clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
+      setFaseEntrada("done");
+    };
+
+    const start = () => {
+      if (iniciado || cancelado) return;
+      iniciado = true;
+      window.clearTimeout(bootCeiling);
+      setFaseEntrada("go");
+      safetyTimerRef.current = window.setTimeout(clean, 1200);
+    };
+
+    const bootCeiling = window.setTimeout(start, 600);
+
+    const fontsApi = (document as Document & { fonts?: { ready?: Promise<unknown> } }).fonts;
+    if (fontsApi && fontsApi.ready && typeof fontsApi.ready.then === "function") {
+      fontsApi.ready.then(start, start);
+    } else {
+      start();
+    }
+
+    return () => {
+      cancelado = true;
+      window.clearTimeout(bootCeiling);
+      if (safetyTimerRef.current !== null) {
+        window.clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleAnimationEnd = (e: AnimationEvent<HTMLElement>) => {
+    if (
+      faseEntrada === "go" &&
+      e.animationName === "sxPillIn" &&
+      (e.target as HTMLElement).classList?.contains("sx-btn-ghost")
+    ) {
+      if (safetyTimerRef.current !== null) {
+        window.clearTimeout(safetyTimerRef.current);
+        safetyTimerRef.current = null;
+      }
+      setFaseEntrada("done");
+    }
+  };
+
+  useEffect(() => {
+    if (!menuAberto) return;
+
+    const handleDocClick = (e: MouseEvent) => {
+      const alvo = e.target as Node | null;
+      if (!alvo) return;
+      if (menuRef.current?.contains(alvo) || burgerRef.current?.contains(alvo)) {
+        return;
+      }
+      setMenuAberto(false);
+    };
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setMenuAberto(false);
+        burgerRef.current?.focus();
+      }
+    };
+
+    document.addEventListener("click", handleDocClick);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("click", handleDocClick);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuAberto]);
+
+  useEffect(() => {
+    const videoA = videoARef.current;
+    const videoB = videoBRef.current;
+    if (!videoA || !videoB) return;
+
+    const pausarSeguro = (v: HTMLVideoElement) => {
+      try {
+        if (typeof v.pause === "function") {
+          v.pause();
+        }
+      } catch {
+        // Ignora ambientes sem suporte a HTMLMediaElement (JSDOM)
+      }
+    };
+
+    const rebobinarSeguro = (v: HTMLVideoElement) => {
+      try {
+        v.currentTime = 0;
+      } catch {
+        // Ignora caso o metadata ainda não esteja carregado
+      }
+    };
+
+    if (detectarMovimentoReduzido()) {
+      videoA.removeAttribute("autoplay");
+      pausarSeguro(videoA);
+      pausarSeguro(videoB);
+      rebobinarSeguro(videoA);
+      return;
+    }
+
+    const FADE = 0.9;
+    let cur: HTMLVideoElement = videoA;
+    let nxt: HTMLVideoElement = videoB;
+    let swapping = false;
+    let swapTimer: number | null = null;
+
+    const playSeguro = (v: HTMLVideoElement) => {
+      if (pausadoRef.current) return;
+      try {
+        if (typeof v.play === "function") {
+          const p = v.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {});
+          }
+        }
+      } catch {
+        // Ignora bloqueios de autoplay ou JSDOM
+      }
+    };
+
+    playSeguro(videoA);
+
+    const tick = () => {
+      if (pausadoRef.current || swapping || !cur.duration || Number.isNaN(cur.duration)) return;
+      if (cur.duration - cur.currentTime > FADE) return;
+
+      swapping = true;
+      const out = cur;
+      rebobinarSeguro(nxt);
+      playSeguro(nxt);
+      nxt.classList.add("is-active");
+      out.classList.remove("is-active");
+
+      cur = nxt;
+      nxt = out;
+
+      swapTimer = window.setTimeout(() => {
+        pausarSeguro(out);
+        rebobinarSeguro(out);
+        swapping = false;
+        swapTimer = null;
+      }, FADE * 1000 + 100);
+    };
+
+    videoA.addEventListener("timeupdate", tick);
+    videoB.addEventListener("timeupdate", tick);
+
+    return () => {
+      videoA.removeEventListener("timeupdate", tick);
+      videoB.removeEventListener("timeupdate", tick);
+      if (swapTimer !== null) {
+        window.clearTimeout(swapTimer);
+      }
+    };
+  }, []);
+
+  const alternarPausaVideo = () => {
+    const proximo = !videoPausado;
+    setVideoPausado(proximo);
+    const ativo = videoBRef.current?.classList.contains("is-active")
+      ? videoBRef.current
+      : videoARef.current;
+    try {
+      if (proximo) {
+        videoARef.current?.pause();
+        videoBRef.current?.pause();
+      } else {
+        const p = ativo?.play();
+        if (p && typeof p.catch === "function") p.catch(() => {});
+      }
+    } catch {
+      // JSDOM fallback
+    }
+  };
+
+  const navegarSecao = (secaoId: string) => {
+    setMenuAberto(false);
+    aoIrParaSecao(secaoId);
+  };
+
+  const acionarLogin = () => {
+    setMenuAberto(false);
+    aoIrParaLogin();
+  };
+
+  const acionarCadastro = () => {
+    setMenuAberto(false);
+    aoIrParaCadastro();
+  };
+
   return (
     <section
-      aria-label="Apresentação Neuro-Dose Assist"
-      className="login-panel-left"
+      aria-label="Apresentação 3D NeuroDose Assist"
+      onAnimationEnd={handleAnimationEnd}
+      className={cn(
+        "sx-hero",
+        faseEntrada === "armed" && "sx-anim",
+        faseEntrada === "go" && "sx-anim sx-go"
+      )}
     >
-      {/* Topo: marca Neuro-Dose + âncora única para conhecer a plataforma */}
-      <header className="relative z-10 flex items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5 min-w-0">
-          <div
-            className="w-9 h-9 rounded-xl bg-[var(--nd-dark-surface)] border border-[var(--nd-dark-border)] flex items-center justify-center shrink-0"
-            aria-hidden="true"
-          >
-            <Brain
-              className="w-5 h-5 text-[var(--nd-dark-accent-soft)]"
-              strokeWidth={1.75}
-            />
-          </div>
-          <div className="min-w-0">
-            <span className="text-[18px] font-semibold tracking-[-0.015em] text-[var(--nd-surface)] block leading-none whitespace-nowrap">
-              Neuro-Dose
-            </span>
-            <span className="hidden sm:block text-[12px] text-[var(--nd-dark-text-secondary)] mt-1 leading-none">
-              Neurologia e Neuropsiquiatria
-            </span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={aoExplorar}
-          className="inline-flex items-center gap-1.5 min-h-[44px] px-3.5 sm:px-4 rounded-full bg-[var(--nd-dark-surface)] hover:bg-[var(--nd-primary)] border border-[var(--nd-dark-border)] text-[13px] font-medium text-[var(--nd-dark-text)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nd-dark-accent-soft)] shrink-0 whitespace-nowrap"
+      <div
+        className="sx-bg"
+        role="img"
+        aria-label="Globo em malha orbital sobre fundo escuro com rotação contínua"
+      >
+        <video
+          ref={videoARef}
+          className="sx-bg-video is-active"
+          id="bgVideoA"
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          poster={HERO_3D_POSTER_URL}
         >
-          <span className="sm:hidden">Sobre</span>
-          <span className="hidden sm:inline">Como funciona</span>
-          <ArrowDown className="w-3.5 h-3.5 login-scroll-cue-icon" strokeWidth={2} aria-hidden="true" />
-        </button>
+          <source src={HERO_3D_VIDEO_URL} type="video/mp4" />
+        </video>
+
+        <video
+          ref={videoBRef}
+          className="sx-bg-video"
+          id="bgVideoB"
+          muted
+          loop
+          playsInline
+          preload="auto"
+          disablePictureInPicture
+          aria-hidden="true"
+          poster={HERO_3D_POSTER_URL}
+        >
+          <source src={HERO_3D_VIDEO_URL} type="video/mp4" />
+        </video>
+      </div>
+
+      <div className="sx-hero-vignette" aria-hidden="true" />
+
+      {/* Barra superior de instrumento */}
+      <header className="sx-nav">
+        <div className="sx-nav-inner">
+          <a
+            href="#acesso-clinico"
+            aria-label="NeuroDose Assist, abrir identificação clínica"
+            onClick={(e) => { e.preventDefault(); acionarLogin(); }}
+            className="sx-logo"
+          >
+            NeuroDose
+          </a>
+
+          <nav className="sx-nav-links" aria-label="Seções do projeto">
+            {NAV_ITEMS.map((item) => (
+              <a
+                key={item.id}
+                href={`#${item.id}`}
+                onClick={(e) => { e.preventDefault(); navegarSecao(item.id); }}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="sx-nav-actions">
+            <button
+              type="button"
+              onClick={acionarCadastro}
+              className="rim-btn rim-btn--sm"
+            >
+              <span>Criar Conta</span>
+              <SellixArrow />
+            </button>
+          </div>
+
+          <button
+            ref={burgerRef}
+            type="button"
+            id="burger"
+            className="sx-burger"
+            aria-label={menuAberto ? "Fechar menu" : "Abrir menu"}
+            aria-expanded={menuAberto}
+            aria-controls="menu"
+            onClick={(e) => { e.stopPropagation(); setMenuAberto((prev) => !prev); }}
+          >
+            <span />
+          </button>
+        </div>
       </header>
 
-      {/* Centro: tese editorial em voz única + curva farmacocinética diretamente no plano */}
-      <div className="relative z-10 mt-4 mb-1 lg:my-auto py-1 lg:py-8 space-y-5 lg:space-y-8">
-        <div className="space-y-2.5 lg:space-y-4">
-          <h1 className="login-display text-[28px] sm:text-[38px] xl:text-[48px] leading-[1.08] text-[var(--nd-surface)] max-w-[18ch]">
-            Precisão posológica na Neurologia{"\u00A0"}Clínica.
+      <nav
+        ref={menuRef}
+        id="menu"
+        aria-label="Menu mobile"
+        className={cn("sx-menu", menuAberto && "open")}
+      >
+        {NAV_ITEMS.map((item) => (
+          <a
+            key={item.id}
+            href={`#${item.id}`}
+            onClick={(e) => { e.preventDefault(); navegarSecao(item.id); }}
+          >
+            {item.label}
+          </a>
+        ))}
+
+        <a
+          href="#acesso-clinico"
+          onClick={(e) => { e.preventDefault(); acionarLogin(); }}
+        >
+          Entrar na plataforma
+        </a>
+
+        <a
+          href="#acesso-clinico"
+          className="sx-m-start"
+          onClick={(e) => { e.preventDefault(); acionarCadastro(); }}
+        >
+          <span>Criar Conta</span>
+          <SellixArrow />
+        </a>
+      </nav>
+
+      {/* Controle visível de pausa do vídeo em loop (WCAG 2.2.2 / Gate 18) */}
+      <div className="sx-hero-loop-bar">
+        <button
+          type="button"
+          onClick={alternarPausaVideo}
+          aria-pressed={videoPausado}
+          className="rim-btn rim-btn--sm"
+        >
+          {videoPausado ? "Retomar vídeo" : "Pausar vídeo"}
+        </button>
+      </div>
+
+      {/* Tira de telemetria na base da captura orbital (Rim § Surfaces) */}
+      <div className="sx-hero-telemetry">
+        <dl className="rim-container sx-hero-telemetry-grid">
+          <div className="sx-hero-datum">
+            <dt>Formulário padrão</dt>
+            <dd>22 fármacos / 8 classes</dd>
+          </div>
+          <div className="sx-hero-datum">
+            <dt>Motor de interações</dt>
+            <dd>3 níveis de gravidade</dd>
+          </div>
+          <div className="sx-hero-datum">
+            <dt>Leitura longitudinal</dt>
+            <dd>0h UTC a +30d UTC</dd>
+          </div>
+        </dl>
+      </div>
+
+      {/* Ledge tipográfico principal */}
+      <div className="sx-hero-inner">
+        <div className="rim-container sx-hero-ledge">
+          <h1>
+            <span className="sx-ln">
+              <span className="sx-ln-i">Decisão clínica em tempo real.</span>
+            </span>
           </h1>
 
-          <p className="text-[15px] sm:text-[16px] font-normal leading-[1.6] text-[var(--nd-dark-text)] max-w-[50ch]">
-            Centralize prontuários, valide faixas terapêuticas seguras e acompanhe
-            a resposta pós-dose em um único{"\u00A0"}ambiente.
-          </p>
-        </div>
+          <div className="sx-hero-copy">
+            <p className="sx-sub">
+              Faixas terapêuticas validadas, interações rastreadas e resposta pós-dose em um único prontuário.
+            </p>
 
-        {/* Traçado farmacocinético direto no plano (sem card aninhado) */}
-        <div className="hidden sm:block border-y border-[var(--nd-dark-border)] py-5 max-w-[580px]">
-          <div className="flex items-center justify-between gap-3 mb-3">
-            <div>
-              <p className="text-[13px] font-semibold text-[var(--nd-surface)]">
-                Janela Terapêutica & Monitoramento
-              </p>
-              <p className="text-[12px] text-[var(--nd-dark-text-secondary)]">
-                Concentração plasmática × faixa segura{"\u00A0"}(min–max)
-              </p>
-            </div>
-            <span className="text-[12px] font-medium text-[var(--nd-dark-text)] nd-tabular shrink-0">
-              Exemplo ilustrativo
-            </span>
-          </div>
-
-          <svg
-            viewBox="0 0 520 128"
-            className="w-full h-auto"
-            role="img"
-            aria-label="Diagrama ilustrativo de curva farmacocinética dentro da janela terapêutica entre dose mínima eficaz e limite máximo seguro"
-          >
-            <defs>
-              <linearGradient id="login-pk-band" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="var(--nd-dark-accent-soft)" stopOpacity="0.2" />
-                <stop offset="100%" stopColor="var(--nd-accent)" stopOpacity="0.05" />
-              </linearGradient>
-              <linearGradient id="login-pk-stroke" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0%" stopColor="var(--nd-dark-accent-soft)" />
-                <stop offset="55%" stopColor="var(--nd-dark-title-accent)" />
-                <stop offset="100%" stopColor="var(--nd-surface)" />
-              </linearGradient>
-            </defs>
-
-            {/* Banda da janela terapêutica */}
-            <rect x="38" y="30" width="466" height="50" rx="6" fill="url(#login-pk-band)" />
-            <line x1="38" y1="30" x2="504" y2="30" stroke="var(--nd-dark-title-accent)" strokeOpacity="0.45" strokeDasharray="4 4" />
-            <line x1="38" y1="80" x2="504" y2="80" stroke="var(--nd-dark-title-accent)" strokeOpacity="0.35" strokeDasharray="4 4" />
-
-            {/* Rótulos dos limites */}
-            <text x="4" y="34" fill="var(--nd-dark-text)" fontSize="12" fontFamily="var(--nd-font)">
-              Máx
-            </text>
-            <text x="4" y="84" fill="var(--nd-dark-text)" fontSize="12" fontFamily="var(--nd-font)">
-              Mín
-            </text>
-
-            {/* Curva farmacocinética */}
-            <path
-              d="M 42 100 C 86 100, 108 38, 162 42 C 216 46, 242 70, 294 48 C 344 28, 396 60, 498 50"
-              fill="none"
-              stroke="url(#login-pk-stroke)"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              className="login-pk-curve"
-            />
-
-            {/* Ponto de equilíbrio estável */}
-            <circle cx="294" cy="48" r="9" fill="var(--nd-dark-accent-soft)" fillOpacity="0.35" className="login-pk-pulse-ring" />
-            <circle cx="294" cy="48" r="4" fill="var(--nd-surface)" />
-
-            {/* Eixo temporal */}
-            <g fill="var(--nd-dark-text-secondary)" fontSize="12" fontFamily="var(--nd-font)">
-              <text x="42" y="118">0h</text>
-              <text x="155" y="118">6h</text>
-              <text x="284" y="118">12h</text>
-              <text x="394" y="118">18h</text>
-              <text x="484" y="118">24h</text>
-            </g>
-          </svg>
-
-          {/* 3 pilares reais separados por fio vertical (zero caixas internas) */}
-          <div className="mt-4 pt-4 border-t border-[var(--nd-dark-border)] grid grid-cols-3 divide-x divide-[var(--nd-dark-border)]">
-            {PILARES_CLINICOS.map((pilar, idx) => (
-              <div
-                key={pilar.titulo}
-                className={idx === 0 ? "pr-3 space-y-1 min-w-0" : idx === 1 ? "px-3 space-y-1 min-w-0" : "pl-3 space-y-1 min-w-0"}
+            <div className="sx-ctas">
+              <button
+                type="button"
+                onClick={acionarLogin}
+                className="rim-btn rim-btn--primary"
               >
-                <div className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[var(--nd-surface)]">
-                  <pilar.icon
-                    className="w-3.5 h-3.5 text-[var(--nd-dark-accent-soft)] shrink-0"
-                    strokeWidth={1.75}
-                    aria-hidden="true"
-                  />
-                  <span className="truncate">{pilar.titulo}</span>
-                </div>
-                <p className="text-[12px] text-[var(--nd-dark-text-secondary)] leading-snug">
-                  {pilar.descricao}
-                </p>
-              </div>
-            ))}
+                <span>Acessar Plataforma</span>
+                <SellixArrow />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navegarSecao("sobre-plataforma")}
+                className="rim-btn sx-btn-ghost"
+              >
+                <span>Explorar o Projeto</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
-
-      {/* Rodapé sóbrio do hero (sem segundo botão redundante) */}
-      <footer className="relative z-10 hidden lg:flex pt-5 border-t border-[var(--nd-dark-border)] items-center justify-between gap-3 text-[12px] text-[var(--nd-dark-text-secondary)]">
-        <span>Suporte à decisão posológica · Uso exclusivo médico</span>
-        <span>Conformidade LGPD</span>
-      </footer>
     </section>
   );
 }
