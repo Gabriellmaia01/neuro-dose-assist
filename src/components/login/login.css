@@ -37,6 +37,23 @@
   padding-inline: var(--gutter);
 }
 
+.rim-skip-link {
+  position: fixed;
+  left: var(--space-md);
+  top: calc(-1 * var(--space-3xl));
+  z-index: var(--z-toast);
+  padding: var(--space-xs) var(--space-md);
+  background-color: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.rim-skip-link:focus-visible {
+  top: var(--space-md);
+}
+
 /* ---------- 1. HERO 3D DUAL-VIDEO STAGE + RIM INSTRUMENT CHROME ---------- */
 .sx-hero {
   position: relative;
@@ -1064,13 +1081,17 @@
   max-width: 54ch;
 }
 
-/* ---------- 5. EMBLA CAROUSEL OF 8 CLINICAL MODULES ---------- */
+/* ---------- 5. FLOATING ORBITAL CAROUSEL OF 8 CLINICAL MODULES ---------- */
+.rim-orbit-wrapper {
+  position: relative;
+}
+
 .rim-carousel-toolbar {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--space-lg);
-  padding-bottom: var(--space-xl);
+  padding-bottom: var(--space-lg);
 }
 
 @media (max-width: 60rem) {
@@ -1087,46 +1108,127 @@
   flex-shrink: 0;
 }
 
-.rim-carousel-arrow {
-  position: static;
-  transform: none;
-  width: 44px;
-  height: 44px;
-  border-radius: var(--radius-card);
-  border: var(--rule-hair) solid var(--color-rule);
-  background-color: var(--color-paper-2);
-  color: var(--color-ink);
+.rim-orbit-counter {
+  margin-right: var(--space-xs);
+  font-family: var(--font-outlier);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted);
+  white-space: nowrap;
 }
 
-@media (hover: hover) {
-  .rim-carousel-arrow:hover:not(:disabled) {
-    background-color: var(--color-paper);
-    border-color: var(--color-muted);
-    color: var(--color-ink);
+.rim-orbit-nav-btn {
+  min-height: 44px;
+  width: 44px;
+  padding: 0;
+}
+
+.rim-car-stage {
+  position: relative;
+  width: 100%;
+  height: 440px;
+  overflow: visible;
+  perspective: 1100px;
+}
+
+.rim-car-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.rim-car-track[data-held="true"] {
+  cursor: grabbing;
+}
+
+.rim-car-slot {
+  position: absolute;
+  left: 50%;
+  top: 56%;
+  width: 300px;
+  height: 320px;
+  transform-style: preserve-3d;
+}
+
+@keyframes rim-car-float {
+  0% {
+    transform: translateY(calc(-1 * var(--lift, 4px))) rotate(calc(-1 * var(--sway, 0.4deg)));
+  }
+  100% {
+    transform: translateY(var(--lift, 4px)) rotate(var(--sway, 0.4deg));
   }
 }
 
-.rim-carousel-arrow:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+.rim-car-float {
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: rim-car-float 5.5s var(--ease-in-out) infinite alternate;
 }
 
-.rim-module-card {
+.rim-car-track:hover .rim-car-float,
+.rim-car-track:focus-within .rim-car-float,
+.rim-car-track[data-held="true"] .rim-car-float {
+  animation-play-state: paused;
+}
+
+.rim-car-card {
+  position: relative;
+  width: 100%;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: var(--space-lg);
+  gap: var(--space-md);
   padding: var(--space-lg);
+  overflow: hidden;
   background-color: var(--color-paper-2);
   border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
   color: var(--color-ink);
+  transform-style: preserve-3d;
+  cursor: pointer;
   transition: border-color var(--dur-short) var(--ease-out);
 }
 
-@media (hover: hover) {
-  .rim-module-card:hover {
-    border-color: var(--color-muted);
+.rim-car-card.is-front {
+  border-color: var(--color-muted);
+}
+
+.rim-car-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    radial-gradient(
+      44% 36% at var(--sheen-x, 50%) var(--sheen-y, 50%),
+      color-mix(in oklab, var(--color-paper-3) calc(var(--sheen-dark, 0) * 100%), transparent) 0%,
+      transparent 100%
+    ),
+    radial-gradient(
+      54% 44% at var(--sheen-ix, 50%) var(--sheen-iy, 50%),
+      color-mix(in oklab, var(--color-ink) calc(var(--sheen-rim, 0) * 100%), transparent) 0%,
+      transparent 100%
+    );
+}
+
+@media (max-width: 40rem) {
+  .rim-car-stage {
+    height: 400px;
+  }
+
+  .rim-car-slot {
+    width: 264px;
+    height: 300px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rim-car-float {
+    animation: none !important;
   }
 }
 
@@ -1536,6 +1638,10 @@
   color: var(--color-muted);
 }
 
+.rim-help-line--error {
+  color: var(--color-error);
+}
+
 .login-link {
   display: inline-flex;
   align-items: center;
@@ -1806,4 +1912,176 @@
 .login-spinner-dark {
   border-color: var(--color-rule);
   border-top-color: var(--color-ink);
+}
+
+/* ---------- 9. SLIDE-TO-CREATE LIQUID BUTTON (FRAMER-MOTION + LIQUID-GOOEY) ---------- */
+.rim-slide-track {
+  position: relative;
+  width: 100%;
+  min-height: 60px;
+  padding: var(--space-xs);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-input);
+  background-color: var(--color-paper-2);
+  color: var(--color-ink);
+  user-select: none;
+  touch-action: pan-y;
+  transition:
+    background-color var(--dur-short) var(--ease-out),
+    border-color var(--dur-short) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .rim-slide-track[data-state="idle"]:hover {
+    border-color: var(--color-muted);
+  }
+}
+
+.rim-slide-track[data-state="dragging"] {
+  border-color: var(--color-accent);
+}
+
+.rim-slide-track[data-state="created"] {
+  background-color: var(--color-success-wash);
+  border-color: var(--color-success);
+}
+
+.rim-slide-track[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.rim-slide-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background-color: var(--color-accent-wash);
+  pointer-events: none;
+}
+
+.rim-slide-track[data-state="created"] .rim-slide-fill {
+  background-color: var(--color-success);
+}
+
+.rim-slide-burst {
+  position: absolute;
+  right: var(--space-lg);
+  inset-block: 0;
+  margin-block: auto;
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: var(--color-success);
+  pointer-events: none;
+}
+
+.rim-slide-labels {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-base);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--space-2xl);
+  pointer-events: none;
+}
+
+.rim-slide-label-stack {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.rim-slide-label-stack > * {
+  grid-area: 1 / 1;
+}
+
+.rim-slide-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rim-slide-label--idle {
+  color: var(--color-ink-2);
+}
+
+.rim-slide-label--ready {
+  color: var(--color-accent);
+}
+
+.rim-slide-label--loading {
+  color: var(--color-ink);
+}
+
+.rim-slide-label--success {
+  color: var(--color-success-ink);
+}
+
+.rim-slide-check-svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.rim-slide-goo {
+  position: relative;
+  z-index: var(--z-raised);
+  width: 100%;
+  display: grid;
+  align-items: center;
+  justify-items: start;
+}
+
+.rim-slide-goo > svg {
+  transform: scale(calc(1 / var(--k, 1)));
+  transform-origin: 0 0;
+}
+
+.rim-slide-ball {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--color-accent-ink);
+  cursor: grab;
+  touch-action: none;
+}
+
+.rim-slide-ball:active {
+  cursor: grabbing;
+}
+
+.rim-slide-track[data-state="created"] .rim-slide-ball {
+  color: var(--color-success-ink);
+  cursor: default;
+}
+
+.rim-slide-knob-icon {
+  width: 18px;
+  height: 18px;
+  pointer-events: none;
+}
+
+.rim-slide-skeleton {
+  width: 100%;
+  min-height: 60px;
+  padding-inline: var(--space-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: var(--rule-hair) solid var(--color-rule);
+  background-color: var(--color-paper-2);
+  color: var(--color-muted);
+  font-size: var(--text-sm);
 }

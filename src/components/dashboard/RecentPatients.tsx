@@ -58,10 +58,7 @@ export function RecentPatients({ patients, className }: RecentPatientsProps) {
           </p>
         </div>
 
-        <Link
-          to="/patients"
-          className="inline-flex items-center gap-1 min-h-[44px] lg:min-h-[36px] px-3.5 rounded-full border border-[var(--nd-border-input)] bg-[var(--nd-surface)] text-[12px] font-medium text-[var(--nd-text)] hover:bg-[var(--nd-bg)] transition-colors shrink-0"
-        >
+        <Link to="/patients" className="nd-card-header-link text-[var(--nd-text)]">
           <Plus className="w-3.5 h-3.5 text-[var(--nd-primary)]" strokeWidth={2} aria-hidden="true" />
           <span>Pacientes</span>
         </Link>
@@ -69,7 +66,7 @@ export function RecentPatients({ patients, className }: RecentPatientsProps) {
 
       {/* Lista de pacientes */}
       {patients.length === 0 ? (
-        <div className="my-auto py-8 text-center">
+        <div className="my-auto py-6 flex flex-col items-center justify-center text-center">
           <div className="w-10 h-10 rounded-full bg-[var(--nd-muted)] flex items-center justify-center mx-auto mb-3">
             <User
               className="w-5 h-5 text-[var(--nd-icon)]"
@@ -83,6 +80,10 @@ export function RecentPatients({ patients, className }: RecentPatientsProps) {
           <p className="text-[13px] text-[var(--nd-text-secondary)] mt-1">
             Cadastre pacientes para acompanhar as dosagens aqui.
           </p>
+          <Link to="/patients" className="nd-btn-outline-pill mt-4">
+            <Plus className="w-4 h-4 text-[var(--nd-primary)]" strokeWidth={1.75} aria-hidden="true" />
+            <span>Cadastrar paciente</span>
+          </Link>
         </div>
       ) : (
         <ul className="space-y-1.5 flex-1">

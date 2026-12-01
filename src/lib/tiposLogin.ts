@@ -26,6 +26,7 @@ export interface PropriedadesFormularioCadastro {
   email: string;
   senha: string;
   carregando: boolean;
+  contaCriada?: boolean;
   aoMudarEmail: (valor: string) => void;
   aoMudarSenha: (valor: string) => void;
   aoEnviar: (e: React.FormEvent) => void;
@@ -48,6 +49,7 @@ export interface RetornoAutenticacaoLogin {
   email: string;
   senha: string;
   carregando: boolean;
+  contaCriada: boolean;
   setEmail: (valor: string) => void;
   setSenha: (valor: string) => void;
   handleEntrar: (e: React.FormEvent) => Promise<void>;

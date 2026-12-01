@@ -60,6 +60,9 @@
   --color-focus: oklch(78% 0.18 45);
   --color-error: oklch(72% 0.15 27);
   --color-success: oklch(76% 0.13 150);
+  --color-success-ink: oklch(11% 0.02 150);
+  --color-accent-wash: oklch(72% 0.17 45 / 0.18);
+  --color-success-wash: oklch(76% 0.13 150 / 0.24);
   --color-scrim: oklch(7% 0.008 75 / 0.82);
   --color-scrim-strong: oklch(8% 0.008 75 / 0.94);
   --color-scrim-clear: oklch(9% 0.008 75 / 0);

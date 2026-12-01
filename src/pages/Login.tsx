@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
 import { Activity, Cpu, Database, Lock } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useAutenticacaoLogin } from "@/hooks/useAutenticacaoLogin";
 import { LadoHeroLogin } from "@/components/login/LadoHeroLogin";
 import { DialogoRecuperarSenha } from "@/components/login/DialogoRecuperarSenha";
@@ -30,14 +32,19 @@ const TELEMETRIA_CREDENCIAIS = [
   },
 ] as const;
 
+const preloadSlideToCreate = () => {
+  void import("@/components/ui/slide-to-create-button");
+};
+
 /**
  * Página de Login (/login) no tema Hallmark Rim:
  * 1. Hero 3D (100dvh) com vídeo duplo em cross-fade, barra de instrumento e faixa de telemetria.
  * 2. Quantidades reais do sistema (#acesso-clinico) em Geist Mono tabular sobre superfícies com fios de 1px.
- * 3. Ciclo clínico sincronizado, carrossel Embla de 8 módulos, governança LGPD e marquee de protocolos reais.
- * 4. Gaveta lateral direita (Sheet) para Identificação clínica e Novo cadastro.
+ * 3. Ciclo clínico sincronizado, carrossel orbital flutuante de 8 módulos, governança LGPD e marquee de protocolos reais.
+ * 4. Gaveta lateral direita (Sheet) para Identificação clínica e Novo cadastro com code-splitting do slider líquido.
  */
 export default function Login() {
+  const { user, loading: authLoading } = useAuth();
   const [abaAtiva, setAbaAtiva] = useState<"login" | "signup">("login");
   const [abaAlterada, setAbaAlterada] = useState(false);
   const [sheetAcessoAberto, setSheetAcessoAberto] = useState(false);
@@ -46,6 +53,7 @@ export default function Login() {
     email,
     senha,
     carregando,
+    contaCriada,
     setEmail,
     setSenha,
     handleEntrar,
@@ -54,36 +62,63 @@ export default function Login() {
     recuperacaoSenha,
   } = useAutenticacaoLogin();
 
-  const handleTrocarAba = (novaAba: "login" | "signup") => {
-    if (novaAba !== abaAtiva) {
-      setAbaAlterada(true);
-      setAbaAtiva(novaAba);
-    }
-  };
+  useEffect(() => {
+    const tituloAnterior = document.title;
+    document.title = "Acesso Clínico | NeuroDose Assist";
+    return () => {
+      document.title = tituloAnterior;
+    };
+  }, []);
 
-  const rolarParaSecao = (secaoId: string) => {
+  const handleTrocarAba = useCallback((novaAba: "login" | "signup") => {
+    if (novaAba === "signup") {
+      preloadSlideToCreate();
+    }
+    setAbaAtiva((atual) => {
+      if (atual !== novaAba) {
+        setAbaAlterada(true);
+      }
+      return novaAba;
+    });
+  }, []);
+
+  const rolarParaSecao = useCallback((secaoId: string) => {
     const alvo = document.getElementById(secaoId);
     if (!alvo) return;
     const reduzido = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     alvo.scrollIntoView({ behavior: reduzido ? "auto" : "smooth", block: "start" });
-  };
+  }, []);
 
-  const abrirSheetAcesso = (modo: "login" | "signup") => {
-    handleTrocarAba(modo);
+  const abrirLogin = useCallback(() => {
+    handleTrocarAba("login");
     setSheetAcessoAberto(true);
-  };
+  }, [handleTrocarAba]);
 
-  const abrirRecuperacaoDaGaveta = () => {
+  const abrirCadastro = useCallback(() => {
+    handleTrocarAba("signup");
+    setSheetAcessoAberto(true);
+  }, [handleTrocarAba]);
+
+  const abrirRecuperacaoDaGaveta = useCallback(() => {
     setSheetAcessoAberto(false);
     recuperacaoSenha.abrir();
-  };
+  }, [recuperacaoSenha]);
+
+  // Redireciona apenas se o profissional já chegou autenticado (sem interromper a animação "Conta criada")
+  if (!authLoading && user && !carregando && !contaCriada) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <div className="login-shell">
-      <main>
+      <a href="#conteudo-principal" className="rim-skip-link">
+        Pular para o conteúdo principal
+      </a>
+
+      <main id="conteudo-principal" tabIndex={-1}>
         <LadoHeroLogin
-          aoIrParaLogin={() => abrirSheetAcesso("login")}
-          aoIrParaCadastro={() => abrirSheetAcesso("signup")}
+          aoIrParaLogin={abrirLogin}
+          aoIrParaCadastro={abrirCadastro}
           aoIrParaSecao={rolarParaSecao}
         />
 
@@ -154,8 +189,8 @@ export default function Login() {
         </section>
 
         <SecaoSobrePlataforma
-          aoVoltarParaLogin={() => abrirSheetAcesso("login")}
-          aoIrParaCadastro={() => abrirSheetAcesso("signup")}
+          aoVoltarParaLogin={abrirLogin}
+          aoIrParaCadastro={abrirCadastro}
         />
       </main>
 
@@ -166,6 +201,7 @@ export default function Login() {
         email={email}
         senha={senha}
         carregando={carregando}
+        contaCriada={contaCriada}
         aoMudarAberto={setSheetAcessoAberto}
         aoTrocarAba={handleTrocarAba}
         aoMudarEmail={setEmail}

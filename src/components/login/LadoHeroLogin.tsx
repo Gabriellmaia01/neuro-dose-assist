@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type AnimationEvent } from "react";
+import { memo, useEffect, useRef, useState, type AnimationEvent } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -49,7 +49,7 @@ function detectarMovimentoReduzido(): boolean {
  * sobre estrutura de instrumento Rim: barra superior enxuta, tira de telemetria em Geist Mono,
  * controle explícito de pausa e bloco tipográfico inferior em Switzer 500.
  */
-export function LadoHeroLogin({
+export const LadoHeroLogin = memo(function LadoHeroLogin({
   aoIrParaLogin,
   aoIrParaCadastro,
   aoIrParaSecao,
@@ -60,12 +60,14 @@ export function LadoHeroLogin({
   const [menuAberto, setMenuAberto] = useState(false);
   const [videoPausado, setVideoPausado] = useState<boolean>(() => detectarMovimentoReduzido());
 
+  const heroRef = useRef<HTMLElement>(null);
   const videoARef = useRef<HTMLVideoElement>(null);
   const videoBRef = useRef<HTMLVideoElement>(null);
   const burgerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
   const safetyTimerRef = useRef<number | null>(null);
   const pausadoRef = useRef<boolean>(videoPausado);
+  const visivelRef = useRef<boolean>(true);
   pausadoRef.current = videoPausado;
 
   useEffect(() => {
@@ -195,7 +197,7 @@ export function LadoHeroLogin({
     let swapTimer: number | null = null;
 
     const playSeguro = (v: HTMLVideoElement) => {
-      if (pausadoRef.current) return;
+      if (pausadoRef.current || !visivelRef.current) return;
       try {
         if (typeof v.play === "function") {
           const p = v.play();
@@ -208,10 +210,46 @@ export function LadoHeroLogin({
       }
     };
 
+    const sincronizarVisibilidade = () => {
+      const ativo = videoB.classList.contains("is-active") ? videoB : videoA;
+      const deveRodar =
+        visivelRef.current &&
+        !pausadoRef.current &&
+        document.visibilityState !== "hidden";
+
+      if (deveRodar) {
+        playSeguro(ativo);
+      } else {
+        pausarSeguro(videoA);
+        pausarSeguro(videoB);
+      }
+    };
+
+    let io: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined" && heroRef.current) {
+      io = new IntersectionObserver(
+        ([entry]) => {
+          visivelRef.current = entry ? entry.isIntersecting : true;
+          sincronizarVisibilidade();
+        },
+        { threshold: 0.05 }
+      );
+      io.observe(heroRef.current);
+    }
+
+    document.addEventListener("visibilitychange", sincronizarVisibilidade);
     playSeguro(videoA);
 
     const tick = () => {
-      if (pausadoRef.current || swapping || !cur.duration || Number.isNaN(cur.duration)) return;
+      if (
+        pausadoRef.current ||
+        !visivelRef.current ||
+        swapping ||
+        !cur.duration ||
+        Number.isNaN(cur.duration)
+      ) {
+        return;
+      }
       if (cur.duration - cur.currentTime > FADE) return;
 
       swapping = true;
@@ -236,6 +274,8 @@ export function LadoHeroLogin({
     videoB.addEventListener("timeupdate", tick);
 
     return () => {
+      io?.disconnect();
+      document.removeEventListener("visibilitychange", sincronizarVisibilidade);
       videoA.removeEventListener("timeupdate", tick);
       videoB.removeEventListener("timeupdate", tick);
       if (swapTimer !== null) {
@@ -280,6 +320,7 @@ export function LadoHeroLogin({
 
   return (
     <section
+      ref={heroRef}
       aria-label="Apresentação 3D NeuroDose Assist"
       onAnimationEnd={handleAnimationEnd}
       className={cn(
@@ -316,7 +357,7 @@ export function LadoHeroLogin({
           muted
           loop
           playsInline
-          preload="auto"
+          preload="metadata"
           disablePictureInPicture
           aria-hidden="true"
           poster={HERO_3D_POSTER_URL}
@@ -477,4 +518,4 @@ export function LadoHeroLogin({
       </div>
     </section>
   );
-}
+});

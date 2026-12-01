@@ -42,7 +42,7 @@ export function SecaoUltimaDose({ ultimaDose }: PropriedadesSecaoUltimaDose) {
           className="relative z-10 inline-flex items-center justify-center gap-2 w-full h-11 rounded-full bg-[var(--nd-surface)] text-[var(--nd-primary-deep)] text-[14px] font-semibold hover:bg-[var(--nd-accent-soft)] transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--nd-dark-accent-soft)]"
         >
           <Plus className="w-4 h-4" strokeWidth={2} aria-hidden="true" />
-          <span>Nova aplicação</span>
+          <span>Registrar nova dose</span>
         </Link>
       </section>
     );

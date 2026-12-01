@@ -57,10 +57,7 @@ export function AlertsCard({ alerts, className }: AlertsCardProps) {
         <h2 className="text-[16px] font-semibold tracking-[-0.01em] text-[var(--nd-text)] truncate">
           Alertas clínicos
         </h2>
-        <Link
-          to="/medications"
-          className="inline-flex items-center min-h-[44px] lg:min-h-[36px] px-3.5 rounded-full border border-[var(--nd-border-input)] text-[12px] font-medium text-[var(--nd-label)] hover:bg-[var(--nd-bg)] transition-colors shrink-0"
-        >
+        <Link to="/medications" className="nd-card-header-link">
           Interações
         </Link>
       </div>

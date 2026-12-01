@@ -44,7 +44,11 @@ export function MetricCard({
     : "";
 
   const trendBadgeClass = featured
-    ? "bg-[var(--nd-dark-surface)] text-[var(--nd-dark-text)] border-[var(--nd-dark-border)]"
+    ? trend && trend.value > 0
+      ? "bg-[var(--nd-dark-surface)] text-[var(--nd-dark-accent-soft)] border-[var(--nd-dark-accent-soft)]/35"
+      : trend && trend.value < 0
+        ? "bg-[var(--nd-error-bg)] text-[var(--nd-error)] border-[var(--nd-error)]/30"
+        : "bg-[var(--nd-dark-surface)] text-[var(--nd-dark-text)] border-[var(--nd-dark-border)]"
     : trend && trend.value > 0
       ? "bg-[var(--nd-success-bg)] text-[var(--nd-success)] border-[var(--nd-success)]/20"
       : trend && trend.value < 0
