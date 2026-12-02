@@ -1,5 +1,6 @@
 import { memo, useEffect, useRef, useState, type AnimationEvent } from "react";
 import { cn } from "@/lib/utils";
+import { TextReveal } from "@/components/ui/text-reveal";
 
 /**
  * Exact 3D background video & poster URLs preserved verbatim.
@@ -486,7 +487,11 @@ export const LadoHeroLogin = memo(function LadoHeroLogin({
         <div className="rim-container sx-hero-ledge">
           <h1>
             <span className="sx-ln">
-              <span className="sx-ln-i">Decisão clínica em tempo real.</span>
+              <span className="sx-ln-i">
+                <TextReveal mode="hero" initialRevealedWords={2} scrollDistancePx={220}>
+                  Decisão clínica em tempo real.
+                </TextReveal>
+              </span>
             </span>
           </h1>
 
