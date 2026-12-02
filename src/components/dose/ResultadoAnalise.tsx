@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { EfficacyRing } from "@/components/dashboard/EfficacyRing";
 import { PostDoseInsightCard } from "@/components/dashboard/PostDoseInsightCard";
+import { CardParecerIA } from "@/components/dose/CardParecerIA";
 import { ArrowRight, CheckCircle2, Plus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { AnalysisResult } from "@/services/aiService";
@@ -14,6 +15,11 @@ import { AnalysisResult } from "@/services/aiService";
 interface PropriedadesResultado {
   resultadoAnalise: AnalysisResult;
   onNovoRegistro: () => void;
+  gerandoParecerIA?: boolean;
+  erroParecerIA?: string | null;
+  parecerSalvoNoHistorico?: boolean;
+  onGerarParecerIA?: () => void;
+  onRegenerarParecerIA?: () => void;
 }
 
 const RISK_STYLES: Record<string, { dot: string; text: string }> = {
@@ -31,7 +37,15 @@ const RISK_STYLES: Record<string, { dot: string; text: string }> = {
   },
 };
 
-export function ResultadoAnalise({ resultadoAnalise, onNovoRegistro }: PropriedadesResultado) {
+export function ResultadoAnalise({
+  resultadoAnalise,
+  onNovoRegistro,
+  gerandoParecerIA = false,
+  erroParecerIA = null,
+  parecerSalvoNoHistorico = false,
+  onGerarParecerIA,
+  onRegenerarParecerIA,
+}: PropriedadesResultado) {
   return (
     <div className="space-y-6 animate-fade-up">
       {/* Cabeçalho editorial de confirmação + ações rápidas */}
@@ -147,6 +161,18 @@ export function ResultadoAnalise({ resultadoAnalise, onNovoRegistro }: Proprieda
         <section aria-label="Orientações pós-dose" className="nd-card p-6 sm:p-7">
           <PostDoseInsightCard insights={resultadoAnalise.postDoseInsights} />
         </section>
+      )}
+
+      {/* Parecer complementar sob demanda (motor neuropsiquiátrico v2) */}
+      {onGerarParecerIA && (
+        <CardParecerIA
+          parecer={resultadoAnalise.aiNarrative}
+          carregando={gerandoParecerIA}
+          erro={erroParecerIA}
+          salvoNoHistorico={parecerSalvoNoHistorico}
+          onGerarParecer={onGerarParecerIA}
+          onRegenerarParecer={onRegenerarParecerIA}
+        />
       )}
     </div>
   );

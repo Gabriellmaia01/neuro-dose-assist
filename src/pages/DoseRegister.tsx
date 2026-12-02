@@ -64,7 +64,17 @@ export default function DoseRegister() {
   );
 
   // ── Envio (D — Inversão de Dependência) ───────────────────────────────────
-  const { analisando, resultadoAnalise, mostrarResultado, enviarDose, novoRegistro } =
+  const {
+    analisando,
+    resultadoAnalise,
+    mostrarResultado,
+    gerandoParecerIA,
+    erroParecerIA,
+    parecerSalvoNoHistorico,
+    enviarDose,
+    gerarParecerIA,
+    novoRegistro,
+  } =
     useEnvioDose({
       pacienteIdSelecionado: formulario.pacienteIdSelecionado,
       medicamentoIdSelecionado: formulario.medicamentoIdSelecionado,
@@ -188,6 +198,11 @@ export default function DoseRegister() {
             <ResultadoAnalise
               resultadoAnalise={resultadoAnalise}
               onNovoRegistro={handleNovoRegistro}
+              gerandoParecerIA={gerandoParecerIA}
+              erroParecerIA={erroParecerIA}
+              parecerSalvoNoHistorico={parecerSalvoNoHistorico}
+              onGerarParecerIA={() => gerarParecerIA()}
+              onRegenerarParecerIA={() => gerarParecerIA({ forceRefresh: true })}
             />
           )
         )}

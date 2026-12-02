@@ -12,6 +12,26 @@ export interface PostDoseInsight {
     priority: 'info' | 'warning' | 'success';
 }
 
+export type AiTriageLevel = 'rotina' | 'atencao' | 'prioritario';
+export type AiDataConfidence = 'alta' | 'media' | 'baixa';
+
+export interface AiDosageNarrative {
+    summary: string;
+    clinicalHighlights: string[];
+    monitoringSuggestions: string[];
+    model: string;
+    disclaimer: string;
+    generatedAt: string;
+    triageLevel?: AiTriageLevel;
+    confidence?: AiDataConfidence;
+    pharmacologicalRationale?: string | null;
+    longitudinalTrend?: string | null;
+    questionsForConsultation?: string[];
+    evidenceBasis?: string[];
+    cached?: boolean;
+    latencyMs?: number;
+}
+
 export interface AnalysisResult {
     recommendation: string;
     riskAssessment: {
@@ -21,6 +41,7 @@ export interface AnalysisResult {
     }[];
     efficacyPrediction: number;
     postDoseInsights: PostDoseInsight[];
+    aiNarrative?: AiDosageNarrative;
 }
 
 export interface DoseData {

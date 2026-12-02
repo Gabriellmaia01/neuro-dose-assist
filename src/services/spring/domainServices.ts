@@ -210,6 +210,20 @@ export class SpringDoseService implements IDoseService {
     return res.id;
   }
 
+  async updateDoseAnalysis(
+    doseId: string,
+    analysis: DoseRecord["analysis"],
+    userId: string
+  ): Promise<void> {
+    await springRequest<void>(
+      `/workspaces/${encodeURIComponent(userId)}/doses/${encodeURIComponent(doseId)}/analysis`,
+      {
+        method: "PATCH",
+        body: analysis,
+      }
+    );
+  }
+
   async deleteDose(
     doseId: string,
     userId: string,

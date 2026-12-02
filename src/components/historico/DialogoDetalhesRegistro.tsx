@@ -183,7 +183,7 @@ export function DialogoDetalhesRegistro({
               ) : null}
             </div>
 
-            {/* Insights Pós-Dose da IA */}
+            {/* Insights Pós-Dose */}
             {itemSelecionado.analysis?.postDoseInsights &&
               itemSelecionado.analysis.postDoseInsights.length > 0 && (
                 <div className="rounded-xl border bg-card p-4">
@@ -193,6 +193,86 @@ export function DialogoDetalhesRegistro({
                   />
                 </div>
               )}
+
+            {/* Parecer Complementar de IA salvo no histórico */}
+            {itemSelecionado.analysis?.aiNarrative && (
+              <div className="rounded-xl border bg-card p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <p className="text-sm font-semibold text-primary">
+                      Parecer complementar (IA)
+                    </p>
+                    {itemSelecionado.analysis.aiNarrative.triageLevel && (
+                      <Badge variant="outline" className="text-xs capitalize">
+                        Triagem: {itemSelecionado.analysis.aiNarrative.triageLevel}
+                      </Badge>
+                    )}
+                  </div>
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {itemSelecionado.analysis.aiNarrative.model}
+                  </span>
+                </div>
+                <p className="text-sm leading-relaxed max-w-[65ch]">
+                  {itemSelecionado.analysis.aiNarrative.summary}
+                </p>
+                {itemSelecionado.analysis.aiNarrative.pharmacologicalRationale && (
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[65ch]">
+                    <span className="font-semibold text-foreground/80">
+                      Racional farmacológico:
+                    </span>{" "}
+                    {itemSelecionado.analysis.aiNarrative.pharmacologicalRationale}
+                  </p>
+                )}
+                {itemSelecionado.analysis.aiNarrative.longitudinalTrend && (
+                  <p className="text-xs text-muted-foreground leading-relaxed max-w-[65ch]">
+                    <span className="font-semibold text-foreground/80">
+                      Evolução longitudinal:
+                    </span>{" "}
+                    {itemSelecionado.analysis.aiNarrative.longitudinalTrend}
+                  </p>
+                )}
+                {itemSelecionado.analysis.aiNarrative.clinicalHighlights?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-foreground/80">
+                      Pontos de atenção
+                    </p>
+                    <ul className="mt-1.5 list-disc pl-4 space-y-1 text-sm text-muted-foreground">
+                      {itemSelecionado.analysis.aiNarrative.clinicalHighlights.map((h, idx) => (
+                        <li key={idx}>{h}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {itemSelecionado.analysis.aiNarrative.monitoringSuggestions?.length > 0 && (
+                  <div>
+                    <p className="text-xs font-semibold text-foreground/80">
+                      Monitoramento sugerido
+                    </p>
+                    <ul className="mt-1.5 list-disc pl-4 space-y-1 text-sm text-muted-foreground">
+                      {itemSelecionado.analysis.aiNarrative.monitoringSuggestions.map((m, idx) => (
+                        <li key={idx}>{m}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {itemSelecionado.analysis.aiNarrative.questionsForConsultation &&
+                  itemSelecionado.analysis.aiNarrative.questionsForConsultation.length > 0 && (
+                    <div>
+                      <p className="text-xs font-semibold text-foreground/80">
+                        Perguntas sugeridas para a próxima consulta
+                      </p>
+                      <ul className="mt-1.5 list-disc pl-4 space-y-1 text-sm text-muted-foreground">
+                        {itemSelecionado.analysis.aiNarrative.questionsForConsultation.map((q, idx) => (
+                          <li key={idx}>{q}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                <p className="text-xs text-muted-foreground pt-2 border-t max-w-[65ch]">
+                  {itemSelecionado.analysis.aiNarrative.disclaimer}
+                </p>
+              </div>
+            )}
           </div>
         )}
       </DialogContent>

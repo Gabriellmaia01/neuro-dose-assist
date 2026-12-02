@@ -38,6 +38,18 @@ export function getDoses(
   return activeService().getDoses(userId, options);
 }
 
+export function updateDoseAnalysis(
+  doseId: string,
+  analysis: AnalysisResult,
+  userId: string
+): Promise<void> {
+  const svc = activeService();
+  if (typeof svc.updateDoseAnalysis === "function") {
+    return svc.updateDoseAnalysis(doseId, analysis, userId);
+  }
+  return Promise.resolve();
+}
+
 export function deleteDose(
   doseId: string,
   userId: string,
