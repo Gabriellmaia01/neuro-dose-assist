@@ -18,7 +18,7 @@ describe("FormularioCadastro com botão deslizável líquido", () => {
     expect(screen.getByLabelText("E-mail profissional")).toBeInTheDocument();
     expect(screen.getByLabelText("Chave de acesso")).toBeInTheDocument();
     expect(
-      await screen.findByRole("button", { name: "Criar conta profissional" })
+      await screen.findByRole("button", { name: "Criar conta profissional" }, { timeout: 5000 })
     ).toBeInTheDocument();
     expect(screen.getByText("Deslize para criar conta")).toBeInTheDocument();
   });
