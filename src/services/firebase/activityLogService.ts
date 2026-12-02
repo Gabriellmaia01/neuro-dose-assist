@@ -30,6 +30,19 @@ function generateDescription(action: ActivityAction, entityType: EntityType, ent
   return `${actionLabel} ${entity}: ${entityName}`;
 }
 
+function getErrorInfo(error: unknown): { code: string; message: string } {
+  if (typeof error === "object" && error !== null) {
+    const code = "code" in error && typeof (error as { code?: unknown }).code === "string"
+      ? (error as { code: string }).code
+      : "";
+    const message = "message" in error && typeof (error as { message?: unknown }).message === "string"
+      ? (error as { message: string }).message
+      : "";
+    return { code, message };
+  }
+  return { code: "", message: "" };
+}
+
 export class FirebaseActivityLogService implements IActivityLogService {
   async logActivity(params: LogActivityParams): Promise<string | null> {
     const { action, entityType, entityId, entityName, userId, userName, userEmail, metadata } = params;
@@ -78,8 +91,9 @@ export class FirebaseActivityLogService implements IActivityLogService {
       logs.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
       return logs.slice(0, limit);
-    } catch (error: any) {
-      if (error?.code === "PERMISSION_DENIED" || error?.message?.includes("Permission denied")) {
+    } catch (error: unknown) {
+      const { code, message } = getErrorInfo(error);
+      if (code === "PERMISSION_DENIED" || message.includes("Permission denied")) {
         console.warn("[ActivityLog] Sem permissão para ler logs. Configure as regras do Firebase Realtime Database.");
       } else {
         console.error("[ActivityLog] Erro ao buscar logs:", error);

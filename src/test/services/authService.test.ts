@@ -43,8 +43,8 @@ describe("Serviço de Autenticação (FirebaseAuthService)", () => {
       };
 
       vi.mocked(firebaseAuth.signInWithEmailAndPassword).mockResolvedValueOnce({
-        user: mockFirebaseUser as any,
-      } as any);
+        user: mockFirebaseUser,
+      } as unknown as firebaseAuth.UserCredential);
 
       const user = await service.signInWithEmail("medico@clinica.com", "senhaForte123");
 
@@ -77,8 +77,8 @@ describe("Serviço de Autenticação (FirebaseAuthService)", () => {
       };
 
       vi.mocked(firebaseAuth.createUserWithEmailAndPassword).mockResolvedValueOnce({
-        user: mockNovoUser as any,
-      } as any);
+        user: mockNovoUser,
+      } as unknown as firebaseAuth.UserCredential);
 
       const user = await service.signUpWithEmail("novo@clinica.com", "senha123");
 

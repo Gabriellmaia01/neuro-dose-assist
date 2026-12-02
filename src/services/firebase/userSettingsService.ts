@@ -14,6 +14,14 @@ import type {
 } from "@/lib/firestore";
 import type { IUserSettingsService } from "../contracts/domain.types";
 
+function getErrorCode(error: unknown): string {
+  if (typeof error === "object" && error !== null && "code" in error) {
+    const code = (error as { code?: unknown }).code;
+    return typeof code === "string" ? code : "";
+  }
+  return "";
+}
+
 export class FirebaseUserSettingsService implements IUserSettingsService {
   async getUserSettings(userId: string): Promise<UserSettings | null> {
     try {
@@ -24,8 +32,8 @@ export class FirebaseUserSettingsService implements IUserSettingsService {
         return userDocSnap.data() as UserSettings;
       }
       return null;
-    } catch (error: any) {
-      const errorCode = error?.code || "";
+    } catch (error: unknown) {
+      const errorCode = getErrorCode(error);
       if (errorCode.includes("permission") || errorCode.includes("PERMISSION")) {
         console.warn("Firestore não configurado ou sem permissões. Usando valores padrão.");
         return null;

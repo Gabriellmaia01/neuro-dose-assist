@@ -37,7 +37,7 @@ describe("Serviço de Pacientes (FirebasePatientService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const result = await service.getPatients("user-123");
 
@@ -61,7 +61,7 @@ describe("Serviço de Pacientes (FirebasePatientService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const result = await service.getPatients("user-123");
 
@@ -73,7 +73,7 @@ describe("Serviço de Pacientes (FirebasePatientService)", () => {
     it("deve retornar array vazio quando o snapshot não existir", async () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => false,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const result = await service.getPatients("user-123");
       expect(result).toEqual([]);
@@ -93,7 +93,7 @@ describe("Serviço de Pacientes (FirebasePatientService)", () => {
   describe("savePatient", () => {
     it("deve criar novo paciente quando id não for fornecido", async () => {
       const mockPushRef = { key: "novo-paciente-id" };
-      vi.mocked(firebaseDb.push).mockReturnValueOnce(mockPushRef as any);
+      vi.mocked(firebaseDb.push).mockReturnValueOnce(mockPushRef as unknown as firebaseDb.ThenableReference);
       vi.mocked(firebaseDb.set).mockResolvedValueOnce();
 
       const newId = await service.savePatient(
@@ -130,7 +130,7 @@ describe("Serviço de Pacientes (FirebasePatientService)", () => {
     });
 
     it("deve converter erro de permissão em mensagem amigável", async () => {
-      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "k" } as any);
+      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "k" } as unknown as firebaseDb.ThenableReference);
       vi.mocked(firebaseDb.set).mockRejectedValueOnce({
         code: "permission_denied",
       });

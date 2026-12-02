@@ -1,5 +1,6 @@
 import { type Patient } from "@/lib/patients";
 import { type DoseRecord } from "@/lib/doses";
+import { type Medication } from "@/lib/medications";
 import { type PacienteRecente } from "@/lib/tiposPainel";
 import { format, isToday } from "date-fns";
 
@@ -16,7 +17,7 @@ function formatarHorarioPaciente(timestamp: string): string {
 export function formatarPacientesRecentes(
   pacientes: Patient[],
   doses: DoseRecord[],
-  medicamentos: any[]
+  medicamentos: Pick<Medication, "id" | "name">[]
 ): PacienteRecente[] {
   return pacientes.slice(0, 3).map((p) => {
     const dosesPaciente = doses.filter((d) => d.patientId === p.id);

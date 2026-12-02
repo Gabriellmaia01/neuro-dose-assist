@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useState, ReactNode } from "react";
 import { useAuth } from "./AuthContext";
 import {
     getUserClinic,
@@ -27,7 +27,7 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
     const [effectiveUserId, setEffectiveUserId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
 
-    const loadClinicData = async () => {
+    const loadClinicData = useCallback(async () => {
         if (!user) {
             setClinic(null);
             setMembership(null);
@@ -66,11 +66,11 @@ export function ClinicProvider({ children }: { children: ReactNode }) {
         } finally {
             setLoading(false);
         }
-    };
+    }, [user]);
 
     useEffect(() => {
         loadClinicData();
-    }, [user]);
+    }, [loadClinicData]);
 
     const isOwner = clinic?.ownerId === user?.uid;
     const isMember = !!membership && !isOwner;

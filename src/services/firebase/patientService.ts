@@ -15,6 +15,19 @@ function removeUndefinedFields<T extends Record<string, unknown>>(obj: T): Parti
   return cleaned as Partial<T>;
 }
 
+function getErrorInfo(error: unknown): { code: string; message: string } {
+  if (typeof error === "object" && error !== null) {
+    const code = "code" in error && typeof (error as { code?: unknown }).code === "string"
+      ? (error as { code: string }).code
+      : "";
+    const message = "message" in error && typeof (error as { message?: unknown }).message === "string"
+      ? (error as { message: string }).message
+      : "";
+    return { code, message };
+  }
+  return { code: "", message: "" };
+}
+
 export class FirebasePatientService implements IPatientService {
   async savePatient(
     patient: Patient,
@@ -82,10 +95,9 @@ export class FirebasePatientService implements IPatientService {
 
         return newId;
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erro ao salvar paciente:", error);
-      const errorCode = error?.code || "";
-      const errorMessage = error?.message || "";
+      const { code: errorCode, message: errorMessage } = getErrorInfo(error);
 
       if (errorCode.includes("permission") || errorMessage.includes("permission")) {
         throw new Error("Permissão negada. Verifique as regras do Realtime Database no Firebase Console.");
@@ -133,7 +145,7 @@ export class FirebasePatientService implements IPatientService {
       }
 
       return [];
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.warn("Erro ao buscar pacientes:", error);
       return [];
     }

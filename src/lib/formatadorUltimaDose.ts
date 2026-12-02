@@ -1,4 +1,5 @@
 import { type DoseRecord } from "@/lib/doses";
+import { type Medication } from "@/lib/medications";
 import { type UltimaDose } from "@/lib/tiposPainel";
 import { format, isToday } from "date-fns";
 
@@ -18,7 +19,7 @@ function formatarHorarioClinico(timestamp: string): string {
  */
 export function formatarUltimaDose(
   doses: DoseRecord[],
-  medicamentos: any[]
+  medicamentos: Pick<Medication, "id" | "name">[]
 ): UltimaDose | null {
   if (doses.length === 0) return null;
 

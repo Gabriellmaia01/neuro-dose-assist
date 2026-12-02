@@ -53,7 +53,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const doses = await service.getDoses("user-123");
 
@@ -66,7 +66,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
     it("deve retornar array vazio se não houver doses salvas", async () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => false,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const doses = await service.getDoses("user-123");
       expect(doses).toEqual([]);
@@ -82,7 +82,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const doses = await service.getDoses("user-123", { limit: 2 });
 
@@ -103,7 +103,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const doses = await service.getDoses("user-123", { patientId: "p-alvo", limit: 1 });
 
@@ -126,7 +126,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
         .mockResolvedValueOnce({
           exists: () => true,
           val: () => mockData,
-        } as any);
+        } as unknown as firebaseDb.DataSnapshot);
 
       const doses = await service.getDoses("user-123", { patientId: "p1", limit: 1 });
 
@@ -138,7 +138,7 @@ describe("Serviço de Doses (FirebaseDoseService)", () => {
 
   describe("saveDose", () => {
     it("deve salvar a dose incluindo timestamp ISO e registrar atividade", async () => {
-      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "dose-key-999" } as any);
+      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "dose-key-999" } as unknown as firebaseDb.ThenableReference);
       vi.mocked(firebaseDb.set).mockResolvedValueOnce();
 
       const newId = await service.saveDose(

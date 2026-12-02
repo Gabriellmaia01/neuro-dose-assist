@@ -37,7 +37,7 @@ describe("Serviço de Medicamentos (FirebaseMedicationService)", () => {
       vi.mocked(firebaseDb.get).mockResolvedValueOnce({
         exists: () => true,
         val: () => mockData,
-      } as any);
+      } as unknown as firebaseDb.DataSnapshot);
 
       const result = await service.getMedications("user-123");
       expect(result).toHaveLength(2);
@@ -65,7 +65,7 @@ describe("Serviço de Medicamentos (FirebaseMedicationService)", () => {
 
   describe("saveMedication", () => {
     it("deve persistir novo medicamento e retornar o ID gerado", async () => {
-      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "m-novo-id" } as any);
+      vi.mocked(firebaseDb.push).mockReturnValueOnce({ key: "m-novo-id" } as unknown as firebaseDb.ThenableReference);
       vi.mocked(firebaseDb.set).mockResolvedValueOnce();
 
       const id = await service.saveMedication(

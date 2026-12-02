@@ -1,6 +1,7 @@
 import { type Appointment } from "@/lib/appointments";
 import { type Patient } from "@/lib/patients";
 import { type DoseRecord, type DoseQueryOptions } from "@/lib/doses";
+import { type Medication } from "@/lib/medications";
 
 /**
  * Estatísticas calculadas do painel principal.
@@ -82,6 +83,6 @@ export interface DadosPainel {
 export interface ServicosPainel {
   buscarPacientes: (idUsuario: string) => Promise<Patient[]>;
   buscarDoses: (idUsuario: string, options?: DoseQueryOptions) => Promise<DoseRecord[]>;
-  buscarMedicamentos: (idUsuario: string) => Promise<any[]>;
+  buscarMedicamentos: (idUsuario: string) => Promise<Medication[]>;
   buscarConsultas: (idUsuario: string) => Promise<Appointment[]>;
 }

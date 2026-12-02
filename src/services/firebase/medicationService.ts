@@ -15,6 +15,19 @@ function removeUndefinedFields<T extends Record<string, unknown>>(obj: T): Parti
   return cleaned as Partial<T>;
 }
 
+function getErrorInfo(error: unknown): { code: string; message: string } {
+  if (typeof error === "object" && error !== null) {
+    const code = "code" in error && typeof (error as { code?: unknown }).code === "string"
+      ? (error as { code: string }).code
+      : "";
+    const message = "message" in error && typeof (error as { message?: unknown }).message === "string"
+      ? (error as { message: string }).message
+      : "";
+    return { code, message };
+  }
+  return { code: "", message: "" };
+}
+
 export class FirebaseMedicationService implements IMedicationService {
   async saveMedication(
     medication: Medication,
@@ -83,10 +96,9 @@ export class FirebaseMedicationService implements IMedicationService {
 
         return newId;
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error("Erro ao salvar medicamento:", error);
-      const errorCode = error?.code || "";
-      const errorMessage = error?.message || "";
+      const { code: errorCode, message: errorMessage } = getErrorInfo(error);
 
       if (errorCode.includes("permission") || errorMessage.includes("permission")) {
         throw new Error("Permissão negada. Verifique as regras do Realtime Database no Firebase Console.");
@@ -114,9 +126,8 @@ export class FirebaseMedicationService implements IMedicationService {
       }
 
       return [];
-    } catch (error: any) {
-      const errorCode = error?.code || "";
-      const errorMessage = error?.message || "";
+    } catch (error: unknown) {
+      const { code: errorCode, message: errorMessage } = getErrorInfo(error);
 
       if (
         errorCode.includes("permission") ||
