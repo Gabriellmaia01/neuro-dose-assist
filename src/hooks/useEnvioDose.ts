@@ -5,7 +5,12 @@ import { Patient } from "@/lib/patients";
 import { Medication } from "@/lib/medications";
 import { analyzeDose, AnalysisResult, type ConfidenceLevel } from "@/services/aiService";
 import { resolvePatientActiveMedications } from "@/services/drugInteractions";
-import { saveDose } from "@/lib/doses";
+import {
+  buildAnonymizedAiDosagePayload,
+  requestAiDosageAnalysis,
+  type BuildAiPayloadInput,
+} from "@/services/spring/aiDosageService";
+import { getDoses, saveDose, updateDoseAnalysis } from "@/lib/doses";
 import { validarCamposObrigatorios, obterErroDoseLimite } from "@/lib/validacaoDose";
 import { toast } from "@/hooks/use-toast";
 
@@ -40,7 +45,11 @@ export interface RetornoEnvioDose {
   analisando: boolean;
   resultadoAnalise: AnalysisResult | null;
   mostrarResultado: boolean;
+  gerandoParecerIA: boolean;
+  erroParecerIA: string | null;
+  parecerSalvoNoHistorico: boolean;
   enviarDose: () => Promise<void>;
+  gerarParecerIA: (options?: { forceRefresh?: boolean }) => Promise<void>;
   novoRegistro: () => void;
 }
 
@@ -51,6 +60,14 @@ export function useEnvioDose(parametros: ParametrosEnvio): RetornoEnvioDose {
   const [analisando, setAnalisando] = useState(false);
   const [resultadoAnalise, setResultadoAnalise] = useState<AnalysisResult | null>(null);
   const [mostrarResultado, setMostrarResultado] = useState(false);
+  const [ultimoDoseId, setUltimoDoseId] = useState<string | null>(null);
+  const [ultimoContextoIA, setUltimoContextoIA] = useState<{
+    patientId: string;
+    input: BuildAiPayloadInput;
+  } | null>(null);
+  const [gerandoParecerIA, setGerandoParecerIA] = useState(false);
+  const [erroParecerIA, setErroParecerIA] = useState<string | null>(null);
+  const [parecerSalvoNoHistorico, setParecerSalvoNoHistorico] = useState(false);
 
   const {
     pacienteIdSelecionado,
@@ -143,10 +160,26 @@ export function useEnvioDose(parametros: ParametrosEnvio): RetornoEnvioDose {
         pacienteSelecionado?.allergies
       );
       setResultadoAnalise(resultado);
+      setErroParecerIA(null);
+      setParecerSalvoNoHistorico(false);
+      setUltimoContextoIA({
+        patientId: pacienteIdSelecionado,
+        input: {
+          patient: pacienteSelecionado,
+          medication: contextoMedicamento,
+          currentMedicationId: medicamentoIdSelecionado,
+          doseAmount: quantidadeDose,
+          administrationTime: horarioDose,
+          indication: indicacao,
+          activeMedications: medicamentosParaChecagem,
+          subjectiveState: estadoSubjetivoPayload,
+          deterministicResult: resultado,
+        },
+      });
 
-      // Salvar no Firebase
+      // Salvar no histórico (Firebase ou Spring Boot)
       try {
-        await saveDose(
+        const savedId = await saveDose(
           {
             patientId: pacienteIdSelecionado,
             medicationId: medicamentoIdSelecionado,
@@ -162,6 +195,7 @@ export function useEnvioDose(parametros: ParametrosEnvio): RetornoEnvioDose {
           { patientName: pacienteSelecionado?.name, medicationName: medicamentoSelecionado?.name },
           { name: user.displayName || undefined, email: user.email || undefined }
         );
+        setUltimoDoseId(savedId || null);
 
         setMostrarResultado(true);
         toast({
@@ -170,6 +204,7 @@ export function useEnvioDose(parametros: ParametrosEnvio): RetornoEnvioDose {
         });
       } catch (erroSalvar) {
         console.error("Falha ao salvar dose:", erroSalvar);
+        setUltimoDoseId(null);
         toast({
           title: "Erro ao salvar",
           description: "Análise concluída, mas falha ao salvar no histórico.",
@@ -189,16 +224,79 @@ export function useEnvioDose(parametros: ParametrosEnvio): RetornoEnvioDose {
     }
   };
 
+  const gerarParecerIA = async (options?: { forceRefresh?: boolean }) => {
+    if (!ultimoContextoIA || !resultadoAnalise || !effectiveUserId) {
+      return;
+    }
+
+    setGerandoParecerIA(true);
+    setErroParecerIA(null);
+    try {
+      let recentDoses = undefined;
+      try {
+        recentDoses = await getDoses(effectiveUserId, {
+          patientId: ultimoContextoIA.patientId,
+          limit: 10,
+        });
+      } catch {
+        // Fallback seguro: segue com análise pontual se histórico recente não puder ser lido
+      }
+
+      const payload = buildAnonymizedAiDosagePayload({
+        ...ultimoContextoIA.input,
+        recentDoses,
+        excludeDoseId: ultimoDoseId,
+      });
+
+      const narrative = await requestAiDosageAnalysis(effectiveUserId, payload, options);
+      const analiseAtualizada: AnalysisResult = {
+        ...resultadoAnalise,
+        aiNarrative: narrative,
+      };
+      setResultadoAnalise(analiseAtualizada);
+
+      if (ultimoDoseId) {
+        try {
+          await updateDoseAnalysis(ultimoDoseId, analiseAtualizada, effectiveUserId);
+          setParecerSalvoNoHistorico(true);
+        } catch (erroPersistir) {
+          console.error("Falha ao persistir parecer de IA no histórico:", erroPersistir);
+          toast({
+            title: "Parecer gerado",
+            description: "O parecer foi exibido, mas não pôde ser anexado ao registro salvo.",
+            variant: "destructive",
+          });
+        }
+      }
+    } catch (error) {
+      const mensagem =
+        error instanceof Error && error.message
+          ? error.message
+          : "Não foi possível gerar o parecer complementar agora.";
+      setErroParecerIA(mensagem);
+    } finally {
+      setGerandoParecerIA(false);
+    }
+  };
+
   const novoRegistro = () => {
     setMostrarResultado(false);
     setResultadoAnalise(null);
+    setUltimoDoseId(null);
+    setUltimoContextoIA(null);
+    setErroParecerIA(null);
+    setParecerSalvoNoHistorico(false);
   };
 
   return {
     analisando,
     resultadoAnalise,
     mostrarResultado,
+    gerandoParecerIA,
+    erroParecerIA,
+    parecerSalvoNoHistorico,
     enviarDose,
+    gerarParecerIA,
     novoRegistro,
   };
 }

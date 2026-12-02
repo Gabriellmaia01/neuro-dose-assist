@@ -41,6 +41,9 @@ public class RequestProtectionFilter extends OncePerRequestFilter {
     @Value("${app.security.rate-limit.api-rpm:300}")
     private int apiRequestsPerMinute;
 
+    @Value("${app.security.rate-limit.ai-rpm:15}")
+    private int aiRequestsPerMinute;
+
     private static final class WindowCounter {
         volatile long windowStartMs;
         final AtomicInteger count = new AtomicInteger(0);
@@ -72,8 +75,12 @@ public class RequestProtectionFilter extends OncePerRequestFilter {
             String path = request.getRequestURI();
             boolean isPublicRoute = "/api/v1/health".equals(path)
                     || ("GET".equalsIgnoreCase(request.getMethod()) && path.matches("^/api/v1/clinics/[^/]+/invites/[^/]+$"));
-            int limit = isPublicRoute ? publicRequestsPerMinute : apiRequestsPerMinute;
-            String bucketKey = resolveClientIp(request) + ":" + (isPublicRoute ? "pub" : "api");
+            boolean isAiRoute = path.matches("^/api/v1/workspaces/[^/]+/ai/.*$");
+            int limit = isAiRoute
+                    ? aiRequestsPerMinute
+                    : (isPublicRoute ? publicRequestsPerMinute : apiRequestsPerMinute);
+            String bucketSuffix = isAiRoute ? "ai" : (isPublicRoute ? "pub" : "api");
+            String bucketKey = resolveClientIp(request) + ":" + bucketSuffix;
 
             if (!tryAcquire(bucketKey, limit)) {
                 response.setHeader("Retry-After", "60");

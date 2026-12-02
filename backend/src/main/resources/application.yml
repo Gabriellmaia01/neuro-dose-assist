@@ -23,3 +23,14 @@ app:
       enabled: ${RATE_LIMIT_ENABLED:true}
       public-rpm: ${RATE_LIMIT_PUBLIC_RPM:60}
       api-rpm: ${RATE_LIMIT_API_RPM:300}
+      ai-rpm: ${RATE_LIMIT_AI_RPM:15}
+  ai:
+    enabled: ${AI_ENABLED:false}
+    base-url: ${AI_BASE_URL:https://openrouter.ai/api/v1}
+    api-key: ${AI_API_KEY:}
+    model: ${AI_MODEL:nvidia/nemotron-3.5-lightning:free}
+    fallback-models: ${AI_FALLBACK_MODELS:openrouter/free,baidu/ernie-5.5-flash-preview:free,google/gemma-4-31b-it:free}
+    timeout-ms: ${AI_TIMEOUT_MS:20000}
+    max-tokens: ${AI_MAX_TOKENS:1200}
+    site-url: ${AI_SITE_URL:https://neuro-dose-assist.vercel.app}
+    site-name: ${AI_SITE_NAME:NeuroDose Assist}

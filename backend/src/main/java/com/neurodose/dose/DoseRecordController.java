@@ -138,6 +138,27 @@ public class DoseRecordController {
         return ResponseEntity.status(HttpStatus.CREATED).body(Map.of("id", id));
     }
 
+    @PatchMapping("/{doseId}/analysis")
+    public ResponseEntity<Void> updateAnalysis(
+            @PathVariable String workspaceId,
+            @PathVariable String doseId,
+            @RequestBody Map<String, Object> analysis
+    ) {
+        guard.requireWorkspaceAccess(workspaceId);
+        DoseRecordEntity row = repo.findByIdAndWorkspaceOwnerId(doseId, workspaceId)
+                .orElseThrow(() -> new org.springframework.web.server.ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Registro de dose não encontrado"
+                ));
+        if (analysis == null || analysis.isEmpty()) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Payload de análise é obrigatório"
+            );
+        }
+        row.analysis = analysis;
+        repo.save(row);
+        return ResponseEntity.noContent().build();
+    }
+
     @DeleteMapping("/{doseId}")
     public ResponseEntity<Void> delete(
             @PathVariable String workspaceId,

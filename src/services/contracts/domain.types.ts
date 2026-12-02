@@ -37,6 +37,11 @@ export interface IDoseService {
     doseInfo?: { patientName?: string; medicationName?: string },
     userInfo?: UserAuditInfo
   ): Promise<string>;
+  updateDoseAnalysis?(
+    doseId: string,
+    analysis: DoseRecord["analysis"],
+    userId: string
+  ): Promise<void>;
   deleteDose(
     doseId: string,
     userId: string,

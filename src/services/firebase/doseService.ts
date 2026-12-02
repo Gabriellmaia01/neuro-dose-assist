@@ -118,6 +118,20 @@ export class FirebaseDoseService implements IDoseService {
     }
   }
 
+  async updateDoseAnalysis(
+    doseId: string,
+    analysis: DoseRecord["analysis"],
+    userId: string
+  ): Promise<void> {
+    try {
+      const analysisRef = ref(realtimeDb, `users/${userId}/doses/${doseId}/analysis`);
+      await set(analysisRef, analysis);
+    } catch (error) {
+      console.error("Erro ao atualizar análise da dose:", error);
+      throw error;
+    }
+  }
+
   async deleteDose(
     doseId: string,
     userId: string,
